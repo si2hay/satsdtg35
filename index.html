@@ -8,7 +8,7 @@
   <!-- Google Fonts: Geologica + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+CJK+JP:wght@400;500;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- KaTeX CDN (with automatic re-render once loaded + robust HTML/CSS fallback) -->
@@ -41,7 +41,7 @@
       padding: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Geologica', system-ui, -apple-system, sans-serif;
+      font-family: 'Geologica', 'Noto Sans CJK JP', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
     }
@@ -194,6 +194,79 @@
       background: linear-gradient(90deg, #6ea8ff, #34d399);
       width: 0%;
       transition: width 0.25s ease;
+    }
+
+
+    /* Alive motion, glassmorphism & chamfered lithic polish */
+    @keyframes floatAmbient {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -14px, 0) scale(1.04); }
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-5px); }
+      55% { transform: translateX(5px); }
+      80% { transform: translateX(-2px); }
+    }
+    body::before {
+      animation: floatAmbient 14s ease-in-out infinite;
+      will-change: transform;
+    }
+    .anim-enter {
+      animation: cardEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .anim-ok {
+      animation: pulseCorrect 0.32s ease-out;
+    }
+    .anim-bad {
+      animation: shakeWrong 0.32s ease-out;
+    }
+    .lithic-card {
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      backdrop-filter: blur(12px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .lithic-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -14px rgba(110, 168, 255, 0.28);
+    }
+    .quiz-opt-btn {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      letter-spacing: 0.005em;
+      transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      transform: translateX(3px);
+      box-shadow: 0 6px 20px -10px rgba(110, 168, 255, 0.45);
+    }
+    .quiz-opt-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .opt-keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #93a2b8;
+      margin-right: 10px;
+      flex-shrink: 0;
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
@@ -404,9 +477,10 @@
           <option value="must">Только 100% важное</option>
           <option value="all">Вся база равномерно</option>
         </select>
-        <button id="resetBtn" type="button" class="w-full rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 px-3 py-2.5 text-sm font-semibold hover:bg-rose-500/25 transition">
-          Сбросить статистику
-        </button>
+        <div class="flex gap-1.5">
+          <button id="exportStatsBtn" type="button" class="flex-1 rounded-xl bg-white/5 border border-white/10 text-slate-200 px-2.5 py-2.5 text-xs font-semibold hover:border-blue-400 transition" title="Скопировать прогресс в буфер">Экспорт</button>
+          <button id="resetBtn" type="button" class="flex-1 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 px-2.5 py-2.5 text-xs font-semibold hover:bg-rose-500/25 transition">Сброс</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3 items-start">
@@ -738,7 +812,7 @@ function renderStats() {
   document.getElementById("stWin").textContent = wr + "%";
   document.getElementById("stTot").textContent = st.total;
   document.getElementById("stStr").textContent = st.streak;
-  document.getElementById("stErr").textContent = Object.keys(st.stats).filter(k => st.stats[k].wrong > 0).length;
+  document.getElementById("stErr").textContent = Object.values(st.stats).reduce((acc, s) => acc + (s.wrong || 0), 0);
   document.getElementById("baseCount").textContent = ITEMS.length;
 }
 
@@ -996,16 +1070,18 @@ function buildTikTokFeed() {
         } else {
           renderRichText(btn, `${String.fromCharCode(65 + i)}. ${opt.answer}`);
         }
+        btn.dataset.optId = opt.id;
         btn.addEventListener("click", () => {
           if (done) return;
           done = true;
           const ok = opt.id === it.id;
           recordResult(it, ok);
-          optsWrap.querySelectorAll("button").forEach((b, j) => {
+          optsWrap.querySelectorAll("button").forEach((b) => {
             b.disabled = true;
-            if (opts[j].id === it.id) {
+            const oid = b.dataset.optId;
+            if (oid === it.id) {
               b.className = "w-full text-left rounded-xl bg-emerald-500/20 border border-emerald-400 px-4 py-3 text-sm text-emerald-100 overflow-x-auto";
-            } else if (opts[j].id === opt.id && !ok) {
+            } else if (oid === opt.id && !ok) {
               b.className = "w-full text-left rounded-xl bg-rose-500/20 border border-rose-400 px-4 py-3 text-sm text-rose-100 overflow-x-auto";
             }
           });
@@ -1185,6 +1261,7 @@ function renderBase() {
 /* =========================================================================
  * 8. TAB 3: CLASSIC ADAPTIVE QUIZ
  * ========================================================================= */
+const recentQuizIds = [];
 function pickQuizItem() {
   const scope = document.getElementById("zScope").value;
   const prio = document.getElementById("zPrio").value;
@@ -1192,11 +1269,20 @@ function pickQuizItem() {
   if (prio === "must") pool = pool.filter(it => it.must);
   if (quizOnlySaved) pool = pool.filter(it => savedIds.has(it.id));
   if (!pool.length) pool = ITEMS;
-  if (prio === "all") return pool[Math.floor(Math.random() * pool.length)];
-  const w = pool.map(it => (1 + (it.must ? 2.2 : 0) + errCount(it.id) * 3.5) * (curQuizItem && it.id === curQuizItem.id ? 0.15 : 1));
-  let r = Math.random() * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
-  return pool[pool.length - 1];
+  const freshPool = pool.filter(it => !recentQuizIds.includes(it.id));
+  const candidates = freshPool.length >= 3 ? freshPool : pool;
+  let chosen;
+  if (prio === "all") {
+    chosen = candidates[Math.floor(Math.random() * candidates.length)];
+  } else {
+    const w = candidates.map(it => (1 + (it.must ? 2.2 : 0) + errCount(it.id) * 3.5) * (curQuizItem && it.id === curQuizItem.id ? 0.1 : 1));
+    let r = Math.random() * w.reduce((a, b) => a + b, 0);
+    chosen = candidates[candidates.length - 1];
+    for (let i = 0; i < candidates.length; i++) { r -= w[i]; if (r <= 0) { chosen = candidates[i]; break; } }
+  }
+  recentQuizIds.push(chosen.id);
+  if (recentQuizIds.length > Math.min(8, Math.floor(pool.length * 0.6))) recentQuizIds.shift();
+  return chosen;
 }
 
 function renderMistakes() {
@@ -1242,10 +1328,16 @@ function renderQuiz() {
   `;
 
   if (mode === "mc") {
+    card.classList.remove("anim-enter");
+    void card.offsetWidth;
+    card.classList.add("anim-enter", "lithic-card");
     const prompt = document.createElement("h2");
-    prompt.className = "text-lg sm:text-xl font-bold text-white mb-4";
+    prompt.className = "text-xl sm:text-2xl font-bold text-white mb-2 leading-snug tracking-tight";
     prompt.textContent = curQuizItem.type === "formula" ? `Выбери верную формулу: ${curQuizItem.title}` : `Что означает: ${curQuizItem.title}?`;
-    card.appendChild(prompt);
+    const subPrompt = document.createElement("p");
+    subPrompt.className = "text-xs sm:text-sm text-slate-400 mb-4";
+    subPrompt.textContent = curQuizItem.type === "formula" ? "Подсказка: нажми 1–4 на клавиатуре или выбери карточку ниже." : "Вспомни суть термина и выбери наиболее точное определение.";
+    card.append(prompt, subPrompt);
 
     const pool = ITEMS.filter(x => x.id !== curQuizItem.id && x.type === curQuizItem.type);
     const sameTopic = pool.filter(x => x.topic === curQuizItem.topic);
@@ -1262,9 +1354,16 @@ function renderQuiz() {
     opts.forEach((opt, i) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "w-full text-left rounded-xl bg-[#182132] border border-white/10 px-4 py-3 text-sm text-white hover:border-blue-400 transition overflow-x-auto";
-      if (curQuizItem.type === "formula" && opt.latex) renderTex(btn, opt.latex, true);
-      else renderRichText(btn, `${String.fromCharCode(65 + i)}. ${opt.answer}`);
+      btn.dataset.optIdx = String(i);
+      btn.className = "quiz-opt-btn flex items-center w-full text-left rounded-xl bg-[#182132]/90 border border-white/10 px-4 py-3.5 text-white hover:border-blue-400/70 overflow-x-auto";
+      const keycap = document.createElement("span");
+      keycap.className = "opt-keycap";
+      keycap.textContent = String(i + 1);
+      const contentSpan = document.createElement("div");
+      contentSpan.className = "flex-1 min-w-0";
+      if (curQuizItem.type === "formula" && opt.latex) renderTex(contentSpan, opt.latex, true);
+      else renderRichText(contentSpan, opt.answer);
+      btn.append(keycap, contentSpan);
 
       btn.addEventListener("click", () => {
         if (quizAnswered) return;
@@ -1273,8 +1372,11 @@ function renderQuiz() {
         recordResult(curQuizItem, ok);
         optsBox.querySelectorAll("button").forEach((b, j) => {
           b.disabled = true;
-          if (opts[j].id === curQuizItem.id) b.className = "w-full text-left rounded-xl bg-emerald-500/20 border border-emerald-400 px-4 py-3 text-sm text-emerald-100 overflow-x-auto";
-          else if (opts[j].id === opt.id && !ok) b.className = "w-full text-left rounded-xl bg-rose-500/20 border border-rose-400 px-4 py-3 text-sm text-rose-100 overflow-x-auto";
+          if (opts[j].id === curQuizItem.id) {
+            b.className = "quiz-opt-btn anim-ok flex items-center w-full text-left rounded-xl bg-emerald-500/20 border border-emerald-400 px-4 py-3.5 text-emerald-100 overflow-x-auto";
+          } else if (opts[j].id === opt.id && !ok) {
+            b.className = "quiz-opt-btn anim-bad flex items-center w-full text-left rounded-xl bg-rose-500/20 border border-rose-400 px-4 py-3.5 text-rose-100 overflow-x-auto";
+          }
         });
         if (quizShowExplain && curQuizItem.explain && !card.querySelector(".q-exp")) {
           const exp = document.createElement("div");
@@ -1415,7 +1517,7 @@ document.getElementById("ttWeakOnly").addEventListener("change", e => {
   document.getElementById("tiktok-feed").scrollTop = 0;
 });
 document.getElementById("ttJumpErrBtn").addEventListener("click", () => {
-  const errTotal = Object.keys(st.stats).filter(k => st.stats[k].wrong > 0).length;
+  const errTotal = Object.values(st.stats).reduce((acc, s) => acc + (s.wrong || 0), 0);
   if (!errTotal) { showToast("Ошибок пока нет"); return; }
   ttWeakOnly = true;
   document.getElementById("ttWeakOnly").checked = true;
@@ -1438,8 +1540,18 @@ document.getElementById("baseShowExplain").addEventListener("change", e => { bas
 document.getElementById("quizAutoNext").addEventListener("change", e => { quizAutoNext = e.target.checked; showToast(quizAutoNext ? "Авто-переход в тесте включён" : "Авто-переход выключен"); });
 document.getElementById("quizShowExplain").addEventListener("change", e => { quizShowExplain = e.target.checked; });
 document.getElementById("quizOnlySaved").addEventListener("change", e => { quizOnlySaved = e.target.checked; renderQuiz(); });
+document.getElementById("exportStatsBtn").addEventListener("click", async () => {
+  const payload = JSON.stringify({ st, saved: [...savedIds] }, null, 2);
+  try {
+    await navigator.clipboard.writeText(payload);
+    showToast("Прогресс скопирован в буфер обмена");
+  } catch {
+    showToast("Не удалось скопировать прогресс");
+  }
+});
 document.getElementById("resetBtn").addEventListener("click", () => {
   st = { total: 0, correct: 0, streak: 0, stats: {} };
+  recentQuizIds.length = 0;
   saveState();
   renderStats();
   renderMistakes();
@@ -1448,10 +1560,21 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", e => {
-  if (document.getElementById("tab-tiktok").classList.contains("hidden")) return;
-  const feed = document.getElementById("tiktok-feed");
-  if (e.key === "ArrowDown") { e.preventDefault(); feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); }
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement && document.activeElement.tagName)) return;
+  if (!document.getElementById("tab-tiktok").classList.contains("hidden")) {
+    const feed = document.getElementById("tiktok-feed");
+    if (e.key === "ArrowDown") { e.preventDefault(); feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); }
+  } else if (!document.getElementById("tab-quiz").classList.contains("hidden")) {
+    const idx = ["1", "2", "3", "4"].indexOf(e.key);
+    if (idx !== -1 && !quizAnswered) {
+      const btn = document.querySelector(`#quizCard button[data-opt-idx="${idx}"]`);
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    } else if ((e.key === "Enter" || e.key === " ") && quizAnswered) {
+      const nextBtn = [...document.querySelectorAll("#quizCard button")].find(b => b.textContent.includes("Следующий вопрос") && !b.classList.contains("hidden"));
+      if (nextBtn) { e.preventDefault(); nextBtn.click(); }
+    }
+  }
 });
 
 window.addEventListener("load", () => {
