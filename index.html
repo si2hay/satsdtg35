@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b10" />
+  <title>МКТ и Термодинамика — Тренажёр к зачёту</title>
+  <!-- Google Fonts: Geologica + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX CDN (with automatic re-render once loaded + robust HTML/CSS fallback) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
+
+  <style>
+    :root {
+      --bg: #080b10;
+      --surface: #111722;
+      --surface-2: #182132;
+      --surface-3: #202c42;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(110, 168, 255, 0.45);
+      --text: #f0f4fa;
+      --muted: #93a2b8;
+      --accent: #6ea8ff;
+      --accent-soft: rgba(110, 168, 255, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Geologica', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient dark backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(760px 360px at 10% -5%, rgba(110, 168, 255, 0.13), transparent 60%),
+        radial-gradient(620px 340px at 90% 10%, rgba(52, 211, 153, 0.08), transparent 58%);
+    }
+
+    /* Custom HTML/CSS Math Renderer (Fallback when KaTeX is unavailable offline) */
+    .math-fallback {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-style: italic;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 2px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+    .math-fallback.display {
+      font-size: 1.3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .math-fallback .m-txt {
+      font-family: 'Geologica', system-ui, sans-serif;
+      font-style: normal;
+      font-size: 0.88em;
+    }
+    .math-fallback .m-op {
+      font-style: normal;
+      margin: 0 3px;
+    }
+    .math-fallback .m-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+    }
+    .math-fallback .m-frac > .m-num {
+      padding: 0 4px 2px;
+      border-bottom: 1.5px solid currentColor;
+      font-size: 0.84em;
+      text-align: center;
+    }
+    .math-fallback .m-frac > .m-den {
+      padding: 2px 4px 0;
+      font-size: 0.84em;
+      text-align: center;
+    }
+    .math-fallback .m-sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .math-fallback .m-sqrt-sign {
+      font-style: normal;
+      font-size: 1.25em;
+      line-height: 1;
+      transform: scaleY(1.22);
+      margin-right: 1px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .math-fallback .m-sqrt-body {
+      border-top: 1.5px solid currentColor;
+      padding: 2px 4px 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .math-fallback .m-bar {
+      display: inline-block;
+      border-top: 1.5px solid currentColor;
+      padding-top: 0;
+      line-height: 1.05;
+    }
+    .math-fallback sub, .math-fallback sup {
+      font-size: 0.68em;
+      line-height: 0;
+      font-style: normal;
+    }
+
+    /* KaTeX polish */
+    .katex { color: inherit; font-size: 1.06em; }
+    .katex-display { margin: 0.25em 0 !important; overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+
+    /* TikTok vertical snap feed */
+    #tiktok-feed {
+      height: calc(100dvh - 156px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 20px;
+    }
+    #tiktok-feed::-webkit-scrollbar { width: 4px; }
+    #tiktok-feed::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+
+    .tt-slide {
+      height: calc(100dvh - 156px);
+      min-height: 460px;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 16px 14px;
+      position: relative;
+      background: linear-gradient(165deg, rgba(19, 27, 42, 0.96), rgba(10, 14, 22, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 12px;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 768px) {
+      #tiktok-feed, .tt-slide {
+        height: calc(100dvh - 164px);
+        max-height: 760px;
+      }
+      .tt-slide {
+        padding: 24px 28px 18px;
+      }
+    }
+
+    .tt-progress {
+      position: sticky;
+      top: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .tt-progress > div {
+      height: 100%;
+      background: linear-gradient(90deg, #6ea8ff, #34d399);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom toggle switch */
+    .tt-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+    .tt-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .tt-switch-track {
+      width: 40px; height: 22px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25); border: 1px solid rgba(255,255,255,0.14);
+      position: relative; transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .tt-switch-track::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+      border-radius: 50%; background: #e2e8f0; transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .tt-switch input:checked + .tt-switch-track {
+      background: rgba(110, 168, 255, 0.35); border-color: rgba(110, 168, 255, 0.7);
+    }
+    .tt-switch input:checked + .tt-switch-track::after {
+      transform: translateX(18px); background: #6ea8ff;
+    }
+
+  </style>
+</head>
+<body class="selection:bg-blue-500/30 selection:text-white">
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 pt-3 pb-10">
+
+    <!-- Compact Top Header -->
+    <header class="rounded-2xl border border-white/10 bg-[#111722]/90 backdrop-blur-md px-4 py-3 mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-xl font-bold tracking-tight text-white truncate">
+            МКТ и Термодинамика
+          </h1>
+          <span id="katexBadge" class="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+            формулы
+          </span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-400 truncate">
+          Тренажёр к зачёту · KaTeX + офлайн-фолбэк · TikTok-лента
+        </p>
+      </div>
+      <!-- Live Stats Pills -->
+      <div class="grid grid-cols-4 gap-1.5 sm:gap-2 w-full sm:w-auto">
+        <div class="rounded-xl bg-[#182132] border border-white/10 px-2.5 py-1.5 text-center sm:min-w-[74px]">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">Винрейт</div>
+          <div class="mono text-xs sm:text-sm font-bold text-emerald-400" id="stWin">0%</div>
+        </div>
+        <div class="rounded-xl bg-[#182132] border border-white/10 px-2.5 py-1.5 text-center sm:min-w-[74px]">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">Ответов</div>
+          <div class="mono text-xs sm:text-sm font-bold text-white" id="stTot">0</div>
+        </div>
+        <div class="rounded-xl bg-[#182132] border border-white/10 px-2.5 py-1.5 text-center sm:min-w-[74px]">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">Серия</div>
+          <div class="mono text-xs sm:text-sm font-bold text-amber-400" id="stStr">0</div>
+        </div>
+        <div class="rounded-xl bg-[#182132] border border-white/10 px-2.5 py-1.5 text-center sm:min-w-[74px]">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-400">Ошибок</div>
+          <div class="mono text-xs sm:text-sm font-bold text-rose-400" id="stErr">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-3" role="tablist">
+      <button type="button" data-tab="tiktok" class="tab-btn flex-1 shrink-0 rounded-xl border border-blue-400/50 bg-blue-500/15 text-blue-300 px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+        1. ТикТок-мод
+      </button>
+      <button type="button" data-tab="base" class="tab-btn flex-1 shrink-0 rounded-xl border border-white/10 bg-[#111722] text-slate-400 px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition hover:text-white">
+        2. База (<span id="baseCount">0</span>)
+      </button>
+      <button type="button" data-tab="quiz" class="tab-btn flex-1 shrink-0 rounded-xl border border-white/10 bg-[#111722] text-slate-400 px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition hover:text-white">
+        3. Тест
+      </button>
+      <button type="button" data-tab="syms" class="tab-btn flex-1 shrink-0 rounded-xl border border-white/10 bg-[#111722] text-slate-400 px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition hover:text-white">
+        4. Все буквы
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: TIKTOK MODE ==================== -->
+    <section id="tab-tiktok" class="tab-panel relative">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-2 px-0.5">
+        <button type="button" data-tt-filter="all" class="tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-blue-500 text-slate-950 transition">
+          Всё
+        </button>
+        <button type="button" data-tt-filter="must" class="tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-[#182132] text-amber-300 border border-amber-400/25 transition">
+          100% важное
+        </button>
+        <button type="button" data-tt-filter="formula" class="tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-[#182132] text-slate-300 border border-white/10 transition">
+          Формулы
+        </button>
+        <button type="button" data-tt-filter="definition" class="tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-[#182132] text-slate-300 border border-white/10 transition">
+          Определения
+        </button>
+        <button type="button" data-tt-filter="quiz" class="tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-[#182132] text-slate-300 border border-white/10 transition">
+          Тесты
+        </button>
+        <button type="button" id="ttShuffleBtn" class="shrink-0 ml-auto rounded-full px-3 py-1.5 text-xs font-semibold bg-[#182132] text-blue-300 border border-blue-400/30 hover:bg-blue-500/15 transition">
+          ↻ Перемешать
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-[#111722]/90 border border-white/10 px-3 py-2 mb-2 text-xs text-slate-300">
+        <label class="tt-switch" title="После правильного ответа в мини-тесте ленты автоматически переходить к следующему слайду">
+          <input type="checkbox" id="ttAutoNext" />
+          <span class="tt-switch-track"></span>
+          <span>Авто-переход</span>
+        </label>
+        <label class="tt-switch" title="Показывать или скрывать подсказки под формулами и определениями">
+          <input type="checkbox" id="ttShowHints" checked />
+          <span class="tt-switch-track"></span>
+          <span>Подсказки</span>
+        </label>
+        <label class="tt-switch" title="Оставлять в ленте только карточки, в которых были ошибки">
+          <input type="checkbox" id="ttWeakOnly" />
+          <span class="tt-switch-track"></span>
+          <span>Только ошибки</span>
+        </label>
+        <button type="button" id="ttJumpErrBtn" class="ml-auto rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-300 px-2.5 py-1 text-[11px] font-semibold hover:bg-rose-500/25 transition">
+          К слабым местам
+        </button>
+      </div>
+      <div class="tt-progress"><div id="ttProgressFill"></div></div>
+
+      <!-- Vertical Scroll-Snap Feed -->
+      <div id="tiktok-feed" aria-label="Вертикальная лента карточек"></div>
+    </section>
+
+    <!-- ==================== TAB 2: BASE ==================== -->
+    <section id="tab-base" class="tab-panel hidden">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
+        <input id="qSearch" type="search" placeholder="Поиск: термин, закон, смысл..." class="w-full rounded-xl bg-[#111722] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-400" />
+        <select id="qSort" class="w-full rounded-xl bg-[#111722] border border-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-400">
+          <option value="priority">Сортировка: сначала 100% важное</option>
+          <option value="weak">Сначала ошибки</option>
+          <option value="topic">По разделам</option>
+          <option value="alpha">По алфавиту</option>
+        </select>
+        <select id="qType" class="w-full rounded-xl bg-[#111722] border border-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-400">
+          <option value="all">Тип: всё</option>
+          <option value="formula">Только формулы</option>
+          <option value="definition">Только определения</option>
+        </select>
+        <select id="qTopic" class="w-full rounded-xl bg-[#111722] border border-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-400">
+          <option value="all">Раздел: все</option>
+          <option value="mkt">МКТ и молекулы</option>
+          <option value="gas">Идеальный газ и давление</option>
+          <option value="iso">Изопроцессы и законы</option>
+          <option value="thermo">Внутр. энергия и теплообмен</option>
+          <option value="engine">2-й закон, двигатели, КПД</option>
+          <option value="phase">Фазовые переходы и влажность</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-[#111722]/90 border border-white/10 px-3 py-2 mb-3 text-xs text-slate-300">
+        <label class="tt-switch">
+          <input type="checkbox" id="baseOnlyMust" />
+          <span class="tt-switch-track"></span>
+          <span>Только 100% важное</span>
+        </label>
+        <label class="tt-switch">
+          <input type="checkbox" id="baseOnlySaved" />
+          <span class="tt-switch-track"></span>
+          <span>Только закладки</span>
+        </label>
+        <label class="tt-switch">
+          <input type="checkbox" id="baseShowExplain" checked />
+          <span class="tt-switch-track"></span>
+          <span>Объяснения формул</span>
+        </label>
+      </div>
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CLASSIC QUIZ ==================== -->
+    <section id="tab-quiz" class="tab-panel hidden">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-[#111722]/90 border border-white/10 px-3 py-2 mb-2 text-xs text-slate-300">
+        <label class="tt-switch">
+          <input type="checkbox" id="quizAutoNext" />
+          <span class="tt-switch-track"></span>
+          <span>Авто-переход</span>
+        </label>
+        <label class="tt-switch">
+          <input type="checkbox" id="quizShowExplain" checked />
+          <span class="tt-switch-track"></span>
+          <span>Объяснение после ответа</span>
+        </label>
+        <label class="tt-switch">
+          <input type="checkbox" id="quizOnlySaved" />
+          <span class="tt-switch-track"></span>
+          <span>Только закладки</span>
+        </label>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-[#111722] p-3 mb-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        <select id="zScope" class="w-full rounded-xl bg-[#182132] border border-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-400">
+          <option value="both">Материал: формулы + определения</option>
+          <option value="formula">Только формулы</option>
+          <option value="definition">Только определения</option>
+        </select>
+        <select id="zMode" class="w-full rounded-xl bg-[#182132] border border-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-400">
+          <option value="mc">Режим: 4 варианта ответа</option>
+          <option value="self">Самопроверка (Верно / Не верно)</option>
+        </select>
+        <select id="zPrio" class="w-full rounded-xl bg-[#182132] border border-white/10 px-3 py-2.5 text-sm text-white outline-none focus:border-blue-400">
+          <option value="adaptive">Приоритет: умный (ошибки + важное)</option>
+          <option value="must">Только 100% важное</option>
+          <option value="all">Вся база равномерно</option>
+        </select>
+        <button id="resetBtn" type="button" class="w-full rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-300 px-3 py-2.5 text-sm font-semibold hover:bg-rose-500/25 transition">
+          Сбросить статистику
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3 items-start">
+        <div id="quizCard" class="rounded-2xl border border-white/10 bg-[#111722] p-5 sm:p-6"></div>
+        <aside class="rounded-2xl border border-white/10 bg-[#111722] p-4">
+          <h3 class="text-sm font-bold text-white mb-2.5">Слабые места (подсовываются чаще)</h3>
+          <div id="mistakesBox" class="flex flex-col gap-2 max-h-[440px] overflow-y-auto"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ALL SYMBOLS ==================== -->
+    <section id="tab-syms" class="tab-panel hidden">
+      <div class="mb-3">
+        <input id="symSearch" type="search" placeholder="Поиск по букве или названию (например: скорость, энергия, КПД)..." class="w-full rounded-xl bg-[#111722] border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-blue-400" />
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-[#111722] overflow-x-auto">
+        <table class="w-full border-collapse min-w-[620px]">
+          <thead>
+            <tr class="bg-[#182132] text-slate-400 text-[11px] uppercase tracking-wider">
+              <th class="py-3 px-4 text-left">Буква</th>
+              <th class="py-3 px-4 text-left">Что означает</th>
+              <th class="py-3 px-4 text-left">Единица СИ</th>
+              <th class="py-3 px-4 text-left">Как найти / значение</th>
+            </tr>
+          </thead>
+          <tbody id="symsBody" class="divide-y divide-white/10"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden rounded-xl bg-[#182132] border border-blue-400/40 px-4 py-2.5 text-xs sm:text-sm text-white shadow-2xl"></div>
+
+<script>
+/* =========================================================================
+ * 1. DICTIONARY OF SYMBOLS (All 37 physics symbols from МКТ & Thermodynamics)
+ * ========================================================================= */
+const SYMS = {
+  p:     { tex: "p", name: "Давление газа", unit: "\\text{Па}", find: ["p = \\frac{F}{S}", "p = nkT", "p = \\frac{1}{3}m_0 n \\bar{v}^2"] },
+  V:     { tex: "V", name: "Объём", unit: "\\text{м}^3", find: ["V = \\frac{N}{n}", "V = \\frac{\\nu RT}{p}", "V = \\frac{m}{\\rho}"] },
+  T:     { tex: "T", name: "Абсолютная температура", unit: "\\text{К}", find: ["T = t + 273", "T = \\frac{pV}{\\nu R}", "T = \\frac{2\\bar{E}_k}{3k}"] },
+  t:     { tex: "t", name: "Температура по Цельсию", unit: "^\\circ\\text{C}", find: ["t = T - 273"] },
+  n:     { tex: "n", name: "Концентрация молекул", unit: "\\text{м}^{-3}", find: ["n = \\frac{N}{V}", "n = \\frac{p}{kT}"] },
+  N:     { tex: "N", name: "Число молекул", unit: "\\text{—}", find: ["N = \\nu N_A", "N = nV"] },
+  N_A:   { tex: "N_A", name: "Постоянная Авогадро", unit: "\\text{моль}^{-1}", find: ["6{,}02\\cdot 10^{23}\\text{ моль}^{-1}", "N_A = \\frac{R}{k}"] },
+  k:     { tex: "k", name: "Постоянная Больцмана (связывает T в К с энергией молекулы; kT — тепловая энергия)", unit: "\\text{Дж/К}", find: ["1{,}38\\cdot 10^{-23}\\text{ Дж/К}", "k = \\frac{R}{N_A}", "E_T = kT"] },
+  R:     { tex: "R", name: "Универсальная газовая постоянная", unit: "\\text{Дж/(моль}\\cdot\\text{К)}", find: ["8{,}31\\text{ Дж/(моль}\\cdot\\text{К)}", "R = kN_A"] },
+  m:     { tex: "m", name: "Масса тела (газа)", unit: "\\text{кг}", find: ["m = \\nu M", "m = \\rho V"] },
+  M:     { tex: "M", name: "Молярная масса", unit: "\\text{кг/моль}", find: ["M = m_0 N_A", "M = \\frac{m}{\\nu}"] },
+  m_0:   { tex: "m_0", name: "Масса одной молекулы", unit: "\\text{кг}", find: ["m_0 = \\frac{M}{N_A}"] },
+  nu:    { tex: "\\nu", name: "Количество вещества", unit: "\\text{моль}", find: ["\\nu = \\frac{m}{M} = \\frac{N}{N_A} = \\frac{pV}{RT}"] },
+  rho:   { tex: "\\rho", name: "Плотность", unit: "\\text{кг/м}^3", find: ["\\rho = \\frac{m}{V} = m_0 n"] },
+  v2:    { tex: "\\bar{v}^2", name: "Средний квадрат скорости", unit: "\\text{м}^2/\\text{с}^2", find: ["\\bar{v}^2 = \\frac{3kT}{m_0} = \\frac{3RT}{M}"] },
+  v_kv:  { tex: "v_{\\text{кв}} = \\sqrt{\\overline{v^2}}", name: "Среднеквадратичная скорость", unit: "\\text{м/с}", find: ["v_{\\text{кв}} = \\sqrt{\\overline{v^2}} = \\sqrt{\\frac{3RT}{M}}", "v_{\\text{кв}} = \\sqrt{\\frac{3kT}{m_0}}"] },
+  E_k:   { tex: "\\bar{E}_k", name: "Средняя кинетическая энергия молекулы", unit: "\\text{Дж}", find: ["\\bar{E}_k = \\frac{3}{2}kT"] },
+  U:     { tex: "U", name: "Внутренняя энергия", unit: "\\text{Дж}", find: ["U = \\frac{i}{2}\\nu RT"] },
+  dU:    { tex: "\\Delta U", name: "Изменение внутренней энергии", unit: "\\text{Дж}", find: ["\\Delta U = Q - A", "\\Delta U = \\frac{i}{2}\\nu R\\Delta T"] },
+  Q:     { tex: "Q", name: "Количество теплоты", unit: "\\text{Дж}", find: ["Q = \\Delta U + A", "Q = cm\\Delta T", "Q = \\lambda m", "Q = Lm"] },
+  A:     { tex: "A", name: "Работа газа", unit: "\\text{Дж}", find: ["A = p\\Delta V", "A = Q - \\Delta U"] },
+  i:     { tex: "i", name: "Число степеней свободы", unit: "\\text{—}", find: ["3\\text{ (одноат.)}", "5\\text{ (двухат.)}", "6\\text{ (многоат.)}"] },
+  c:     { tex: "c", name: "Удельная теплоёмкость", unit: "\\text{Дж/(кг}\\cdot\\text{К)}", find: ["c = \\frac{Q}{m\\Delta T}"] },
+  C_V:   { tex: "C_V", name: "Молярная теплоёмкость (V = const)", unit: "\\text{Дж/(моль}\\cdot\\text{К)}", find: ["C_V = \\frac{i}{2}R"] },
+  C_p:   { tex: "C_p", name: "Молярная теплоёмкость (p = const)", unit: "\\text{Дж/(моль}\\cdot\\text{К)}", find: ["C_p = C_V + R"] },
+  lam:   { tex: "\\lambda", name: "Удельная теплота плавления", unit: "\\text{Дж/кг}", find: ["\\lambda = \\frac{Q}{m}"] },
+  L:     { tex: "L", name: "Удельная теплота парообразования", unit: "\\text{Дж/кг}", find: ["L = \\frac{Q}{m}"] },
+  q_h:   { tex: "q", name: "Удельная теплота сгорания", unit: "\\text{Дж/кг}", find: ["q = \\frac{Q}{m}"] },
+  eta:   { tex: "\\eta", name: "КПД теплового двигателя", unit: "\\text{доли / \\%}", find: ["\\eta = \\frac{A}{Q_{\\text{н}}}", "\\eta = \\frac{Q_{\\text{н}} - Q_{\\text{х}}}{Q_{\\text{н}}}"] },
+  Q_n:   { tex: "Q_{\\text{н}}", name: "Теплота от нагревателя", unit: "\\text{Дж}", find: ["Q_{\\text{н}} = A + Q_{\\text{х}}"] },
+  Q_x:   { tex: "Q_{\\text{х}}", name: "Теплота, отданная холодильнику", unit: "\\text{Дж}", find: ["Q_{\\text{х}} = Q_{\\text{н}} - A"] },
+  T_n:   { tex: "T_{\\text{н}}", name: "Температура нагревателя", unit: "\\text{К}", find: ["T_{\\text{н}} = \\frac{T_{\\text{х}}}{1 - \\eta_{\\text{max}}}"] },
+  T_x:   { tex: "T_{\\text{х}}", name: "Температура холодильника", unit: "\\text{К}", find: ["T_{\\text{х}} = T_{\\text{н}}(1 - \\eta_{\\text{max}})"] },
+  phi:   { tex: "\\varphi", name: "Относительная влажность", unit: "\\%", find: ["\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\%"] },
+  p_n:   { tex: "p_{\\text{н}}", name: "Давление насыщенного пара", unit: "\\text{Па}", find: ["\\text{Зависит только от }T"] },
+  gamma: { tex: "\\gamma", name: "Показатель адиабаты", unit: "\\text{—}", find: ["\\gamma = \\frac{C_p}{C_V} = \\frac{i+2}{i}"] },
+  dS:    { tex: "\\Delta S", name: "Изменение энтропии", unit: "\\text{Дж/К}", find: ["\\Delta S \\ge 0"] }
+};
+
+/* =========================================================================
+ * 2. FULL DATABASE: FORMULAS & DEFINITIONS
+ * ========================================================================= */
+const ITEMS = [
+  // ---- FORMULAS ----
+  { id: "f1", type: "formula", topic: "gas", must: true, title: "Основное уравнение МКТ", latex: "p = \\frac{1}{3}m_0 n \\bar{v}^2 = \\frac{2}{3}n\\bar{E}_k", syms: ["p", "m_0", "n", "v2", "E_k"], answer: "Связывает давление газа с концентрацией и средней энергией молекул", hint: "Также $p = \\frac{1}{3}\\rho\\bar{v}^2$." , explain: "Удар молекулы о стенку передаёт импульс $\\sim m_0 v$. Делим на $\\frac{1}{3}$ (по 3 осям пространства) и умножаем на концентрацию $n$ — получаем давление. Постоянная Больцмана $k = 1{,}38 \\cdot 10^{-23}\\text{ Дж/К}$ связывает температуру $T$ (в К) с энергией одной молекулы."},
+  { id: "f2", type: "formula", topic: "gas", must: true, title: "Давление через температуру", latex: "p = nkT", syms: ["p", "n", "k", "T"], answer: "Главное следствие МКТ для идеального газа", hint: "Чем выше $n$ или $T$, тем больше давление." , explain: "Откуда $nkT$: берём $\\bar{E}_k = \\frac{3}{2}kT$ и подставляем в $p = \\frac{2}{3}n\\bar{E}_k$ — двойки и тройки сокращаются. Здесь $k = 1{,}38 \\cdot 10^{-23}\\text{ Дж/К}$ — постоянная Больцмана (переводит температуру в кельвинах в энергию молекулы), а $n = N/V$ — концентрация молекул."},
+  { id: "f3", type: "formula", topic: "gas", must: true, title: "Уравнение Менделеева–Клапейрона", latex: "pV = \\frac{m}{M}RT = \\nu RT = NkT", syms: ["p", "V", "m", "M", "R", "T", "nu", "N", "k"], answer: "Уравнение состояния идеального газа", hint: "Для постоянной массы: $\\frac{pV}{T} = \\text{const}$." , explain: "Объединяет законы изопроцессов: произведение $pV$ пропорционально числу молей $\\nu$ и абсолютной температуре $T$. Связь с $kT$: так как $R = k N_A$ и $N = \\nu N_A$, то $\\nu RT = NkT$, то есть $p = nkT$."},
+  { id: "f4", type: "formula", topic: "mkt", must: true, title: "Средняя кинетическая энергия молекулы", latex: "\\bar{E}_k = \\frac{3}{2}kT", syms: ["E_k", "k", "T"], answer: "Мера средней энергии поступательного движения молекул", hint: "$T$ строго в кельвинах." , explain: "Из равнораспределения энергии по 3 поступательным степеням свободы: по $\\frac{1}{2}kT$ на каждое направление. $k = 1{,}38 \\cdot 10^{-23}\\text{ Дж/К}$ — постоянная Больцмана («цена» 1 К на одну молекулу)."},
+  { id: "f5", type: "formula", topic: "gas", must: true, title: "Среднеквадратичная скорость", latex: "v_{\\text{кв}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3kT}{m_0}}", syms: ["v_kv", "R", "T", "M", "k", "m_0"], answer: "Корень из среднего квадрата скорости молекул", hint: "Лёгкий газ при той же $T$ движется быстрее." , explain: "Берётся корень из среднего квадрата скорости $\\overline{v^2}$, чтобы получить величину в м/с, а не в $\\text{м}^2/\\text{с}^2$. Через $k$: из $\\frac{1}{2}m_0 v_{\\text{кв}}^2 = \\frac{3}{2}kT$ следует $v_{\\text{кв}} = \\sqrt{3kT/m_0}$."},
+  { id: "f6", type: "formula", topic: "mkt", must: true, title: "Количество вещества", latex: "\\nu = \\frac{m}{M} = \\frac{N}{N_A}", syms: ["nu", "m", "M", "N", "N_A"], answer: "Связь молей, массы и числа частиц", hint: "Единица СИ — моль." , explain: "Показывает, сколько «порций по $N_A$ молекул» помещается в массе $m$. Связано с $k$ через $R = k N_A$."},
+  { id: "f7", type: "formula", topic: "iso", must: true, title: "Закон Бойля–Мариотта (изотерма)", latex: "pV = \\text{const}", syms: ["p", "V", "T", "dU", "Q", "A"], answer: "Изотермический процесс при $T = \\text{const},\\; m = \\text{const}$", hint: "$\\Delta U = 0$, $Q = A = \\nu RT\\ln(V_2/V_1)$." , explain: "При $T = \\text{const}$ и $m = \\text{const}$ концентрация растёт при сжатии ровно так же, как падает объём ($p = nkT$)."},
+  { id: "f8", type: "formula", topic: "iso", must: true, title: "Закон Гей-Люссака (изобара)", latex: "\\frac{V}{T} = \\text{const}", syms: ["V", "T", "p", "A"], answer: "Изобарный процесс при $p = \\text{const},\\; m = \\text{const}$", hint: "$A = p\\Delta V = \\nu R\\Delta T$." , explain: "При постоянном давлении газ расширяется линейно с ростом температуры в кельвинах."},
+  { id: "f9", type: "formula", topic: "iso", must: true, title: "Закон Шарля (изохора)", latex: "\\frac{p}{T} = \\text{const}", syms: ["p", "T", "V", "A", "dU"], answer: "Изохорный процесс при $V = \\text{const},\\; m = \\text{const}$", hint: "$A = 0$, $Q = \\Delta U$." , explain: "В жёстком сосуде ($V = \\text{const}$) давление растёт прямо пропорционально $T$."},
+  { id: "f10", type: "formula", topic: "thermo", must: true, title: "Внутренняя энергия идеального газа", latex: "U = \\frac{i}{2}\\nu RT", syms: ["U", "i", "nu", "R", "T"], answer: "Одноатомный: $\\frac{3}{2}\\nu RT$; двухатомный: $\\frac{5}{2}\\nu RT$; многоатомный: $3\\nu RT$", hint: "Зависит от $T$ и $\\nu$." , explain: "Каждая степень свободы даёт $\\frac{1}{2}kT$ на молекулу; умножаем на число молекул $N = \\nu N_A$ и учитываем $k N_A = R$, получая $U = \\frac{i}{2}\\nu RT$."},
+  { id: "f11", type: "formula", topic: "thermo", must: true, title: "Первый закон термодинамики", latex: "Q = \\Delta U + A", syms: ["Q", "dU", "A"], answer: "Тепло идёт на изменение внутренней энергии и работу газа", hint: "Закон сохранения энергии для тепловых процессов." , explain: "Энергия не берётся из ниоткуда: подведённое тепло $Q$ либо греет газ ($\\Delta U$), либо двигает поршень ($A$)."},
+  { id: "f12", type: "formula", topic: "engine", must: true, title: "КПД теплового двигателя", latex: "\\eta = \\frac{A}{Q_{\\text{н}}} = \\frac{Q_{\\text{н}} - Q_{\\text{х}}}{Q_{\\text{н}}}", syms: ["eta", "A", "Q_n", "Q_x"], answer: "Доля тепла нагревателя, превращённая в полезную работу", hint: "$Q_{\\text{н}} = A + Q_{\\text{х}}$, всегда $\\eta < 1$." , explain: "Полезное — работа $A$, затраченное — тепло от нагревателя $Q_{\\text{н}}$. Часть тепла неизбежно уходит в холодильник."},
+  { id: "f13", type: "formula", topic: "engine", must: true, title: "КПД цикла Карно", latex: "\\eta_{\\text{max}} = \\frac{T_{\\text{н}} - T_{\\text{х}}}{T_{\\text{н}}}", syms: ["eta", "T_n", "T_x"], answer: "Предельный КПД идеального теплового двигателя", hint: "Температуры строго в кельвинах." , explain: "Максимально возможный КПД без потерь на трение и лишний теплообмен; задаётся только разницей температур."},
+  { id: "f14", type: "formula", topic: "phase", must: true, title: "Относительная влажность", latex: "\\varphi = \\frac{p}{p_{\\text{н}}}\\cdot 100\\%", syms: ["phi", "p", "p_n", "rho"], answer: "Отношение давления пара к давлению насыщенного пара", hint: "Также $\\varphi = \\frac{\\rho}{\\rho_{\\text{н}}}\\cdot 100\\%$." , explain: "Показывает, насколько пар близок к насыщению (100% — точка росы, начнёт выпадать конденсат)."},
+  { id: "f15", type: "formula", topic: "mkt", must: false, title: "Концентрация молекул", latex: "n = \\frac{N}{V}", syms: ["n", "N", "V"], answer: "Число молекул в единице объёма", hint: "СИ: $\\text{м}^{-3}$." , explain: "Плотность по числу частиц, а не по килограммам: $n = N/V$."},
+  { id: "f16", type: "formula", topic: "mkt", must: false, title: "Молярная масса и газовая постоянная", latex: "M = m_0 N_A,\\quad R = kN_A", syms: ["M", "m_0", "N_A", "R", "k"], answer: "Связь микро- и макропостоянных", hint: "$R \\approx 8{,}31\\text{ Дж/(моль}\\cdot\\text{К)}$." , explain: "Моль в $N_A$ раз тяжелее одной молекулы; универсальная газовая постоянная $R = k N_A \\approx 8{,}31\\text{ Дж/(моль}\\cdot\\text{К)}$, где $k = 1{,}38 \\cdot 10^{-23}\\text{ Дж/К}$."},
+  { id: "f17", type: "formula", topic: "iso", must: false, title: "Уравнение адиабаты (Пуассона)", latex: "pV^{\\gamma} = \\text{const}", syms: ["p", "V", "gamma", "Q"], answer: "Процесс без теплообмена с окружающей средой ($Q = 0$)", hint: "$\\gamma = \\frac{C_p}{C_V} = \\frac{i+2}{i}$." , explain: "Тепло не входит и не выходит ($Q = 0$), поэтому при сжатии температура растёт быстрее, чем на изотерме."},
+  { id: "f18", type: "formula", topic: "thermo", must: false, title: "Работа газа при изобарном процессе", latex: "A = p\\Delta V = \\nu R\\Delta T", syms: ["A", "p", "V", "nu", "R", "T"], answer: "Площадь под графиком $p(V)$ при $p = \\text{const}$", hint: "При изохорном $A = 0$." , explain: "Сила давления $pS$ на путь $\\Delta h$ даёт $p\\Delta V$; по Менделееву–Клапейрону это $\\nu R\\Delta T = Nk\\Delta T$."},
+  { id: "f19", type: "formula", topic: "thermo", must: false, title: "Теплота при нагревании / охлаждении", latex: "Q = cm\\Delta T", syms: ["Q", "c", "m", "T"], answer: "Количество теплоты для изменения температуры тела", hint: "Также $Q = C\\nu\\Delta T$." , explain: "Чем больше масса, теплоёмкость и перепад температур, тем больше тепла нужно."},
+  { id: "f20", type: "formula", topic: "phase", must: false, title: "Теплота плавления, парообразования, сгорания", latex: "Q = \\lambda m,\\quad Q = Lm,\\quad Q = qm", syms: ["Q", "lam", "L", "q_h", "m"], answer: "Фазовые переходы при $T = \\text{const}$ и сгорание топлива", hint: "Кристаллизация: $-\\lambda m$, конденсация: $-Lm$." , explain: "При фазовом переходе вся энергия идёт на перестройку связей, а не на рост $T$."},
+  { id: "f21", type: "formula", topic: "thermo", must: false, title: "Уравнение теплового баланса", latex: "Q_{\\text{отд}} = Q_{\\text{получ}}", syms: ["Q", "c", "m", "lam", "L"], answer: "Сумма отданной теплоты равна полученной", hint: "В замкнутой системе без потерь." , explain: "Следствие закона сохранения энергии для теплообмена внутри изолированной системы."},
+  { id: "f22", type: "formula", topic: "thermo", must: false, title: "Молярные теплоёмкости газа", latex: "C_V = \\frac{i}{2}R,\\quad C_p = C_V + R", syms: ["C_V", "C_p", "i", "R"], answer: "Формула Майера: $C_p - C_V = R$", hint: "$\\gamma = \\frac{C_p}{C_V}$." , explain: "При $p = \\text{const}$ газ ещё совершает работу $\\nu R\\Delta T$, поэтому греть его нужно сильнее, чем при $V = \\text{const}$."},
+  { id: "f23", type: "formula", topic: "engine", must: false, title: "Баланс тепла за цикл двигателя", latex: "Q_{\\text{н}} = A + Q_{\\text{х}}", syms: ["Q_n", "A", "Q_x"], answer: "Тепло нагревателя идёт на работу и передаётся холодильнику", hint: "За полный цикл $\\Delta U = 0$." , explain: "За замкнутый цикл $\\Delta U = 0$, значит весь приход тепла от нагревателя равен сумме работы и сброса."},
+  { id: "f24", type: "formula", topic: "engine", must: false, title: "Второй закон через энтропию", latex: "\\Delta S \\ge 0", syms: ["dS"], answer: "В замкнутой системе энтропия не убывает", hint: "Равенство — для обратимых процессов." , explain: "Отражает необратимость реальных процессов: тепло само не перетекает от холодного к горячему."},
+
+  // ---- DEFINITIONS ----
+  { id: "d1", type: "definition", topic: "mkt", must: true, title: "Молекулярная физика", answer: "Раздел физики, изучающий строение, свойства и поведение вещества через молекулы и атомы.", hint: "Опирается на МКТ и статистические законы." },
+  { id: "d2", type: "definition", topic: "mkt", must: true, title: "МКТ (молекулярно-кинетическая теория)", answer: "Теория, объясняющая свойства тел движением и взаимодействием частиц.", hint: "Постулаты: частицы есть, движутся хаотически, взаимодействуют." },
+  { id: "d3", type: "definition", topic: "thermo", must: true, title: "Термодинамика", answer: "Раздел физики о тепле и превращениях энергии без рассмотрения отдельных молекул.", hint: "Оперирует макропараметрами ($p, V, T, U, Q, A$)." },
+  { id: "d4", type: "definition", topic: "thermo", must: false, title: "Термодинамическая система", answer: "Совокупность тел, которые рассматриваются вместе как единый объект.", hint: "Например, газ в сосуде под поршнем." },
+  { id: "d5", type: "definition", topic: "thermo", must: false, title: "Процесс", answer: "Изменение состояния системы — переход из одного состояния в другое.", hint: "Меняются давление, объём или температура." },
+  { id: "d6", type: "definition", topic: "mkt", must: true, title: "Равновесное состояние и тепловое равновесие", answer: "Состояние, при котором все макропараметры постоянны, температуры всех частей равны и нет направленного теплообмена.", hint: "Устанавливается самопроизвольно." },
+  { id: "d7", type: "definition", topic: "mkt", must: false, title: "Нулевое начало термодинамики", answer: "Если две системы находятся в тепловом равновесии с третьей, то они в тепловом равновесии друг с другом.", hint: "Обосновывает существование температуры и термометра." },
+  { id: "d8", type: "definition", topic: "mkt", must: true, title: "Макро- и микропараметры", answer: "Макропараметры ($p, V, T$) характеризуют систему целиком; микропараметры (скорость, импульс, энергия) — отдельные молекулы.", hint: "Связь между ними даёт МКТ." },
+  { id: "d9", type: "definition", topic: "mkt", must: false, title: "Молекула, атом и ион", answer: "Молекула — наименьшая частица вещества с его хим. свойствами; атом — частица хим. элемента; ион — заряженный атом или молекула.", hint: "Потеря электронов даёт катион (+), присоединение — анион (−)." },
+  { id: "d10", type: "definition", topic: "mkt", must: false, title: "Количество вещества, моль и постоянная Авогадро", answer: "Количество вещества $\\nu$ — число молей. Моль содержит $N_A \\approx 6{,}02\\cdot 10^{23}$ частиц (постоянная Авогадро).", hint: "Молярная масса $M$ — масса 1 моля." },
+  { id: "d11", type: "definition", topic: "mkt", must: false, title: "Концентрация", answer: "Число молекул в единице объёма вещества ($n = N/V$).", hint: "Измеряется в $\\text{м}^{-3}$." },
+  { id: "d12", type: "definition", topic: "mkt", must: false, title: "Диффузия и броуновское движение", answer: "Диффузия — взаимное проникновение частиц одного вещества в другое; броуновское движение — хаотическое движение взвешенных частиц от ударов молекул.", hint: "Оба явления доказывают МКТ." },
+  { id: "d13", type: "definition", topic: "mkt", must: true, title: "Температура, абсолютная температура и абсолютный нуль", answer: "Температура — мера средней кинетической энергии молекул. Абсолютная — по шкале Кельвина ($T = t + 273$). Абсолютный нуль ($0\\text{ К}$) — предел, где прекращается тепловое движение.", hint: "$0\\text{ К} \\approx -273{,}15\\,^\\circ\\text{C}$." },
+  { id: "d14", type: "definition", topic: "gas", must: true, title: "Идеальный газ", answer: "Модель газа: молекулы — материальные точки, не взаимодействуют на расстоянии, столкновения абсолютно упругие.", hint: "Пренебрегаем собственным объёмом и притяжением." },
+  { id: "d15", type: "definition", topic: "gas", must: true, title: "Давление газа", answer: "Сила, действующая перпендикулярно стенке на единицу площади; создаётся ударами молекул о стенки сосуда.", hint: "Зависит от $n$ и $T$ ($p = nkT$)." },
+  { id: "d16", type: "definition", topic: "iso", must: true, title: "Изопроцессы и адиабатный процесс", answer: "Изотермический ($T = \\text{const}$), изобарный ($p = \\text{const}$), изохорный ($V = \\text{const}$) при $m = \\text{const}$; адиабатный — без теплообмена ($Q = 0$).", hint: "Законы Бойля–Мариотта, Гей-Люссака, Шарля, Пуассона." },
+  { id: "d17", type: "definition", topic: "thermo", must: true, title: "Внутренняя энергия", answer: "Сумма кинетической энергии теплового движения частиц и потенциальной энергии их взаимодействия.", hint: "У идеального газа зависит только от $T$ и $\\nu$." },
+  { id: "d18", type: "definition", topic: "thermo", must: true, title: "Работа газа и количество теплоты", answer: "Работа газа $A$ — передача энергии при изменении объёма; количество теплоты $Q$ — энергия, переданная при теплообмене без работы.", hint: "Обе величины измеряются в Дж." },
+  { id: "d19", type: "definition", topic: "thermo", must: false, title: "Теплообмен: теплопроводность, конвекция, излучение", answer: "Передача тепла от горячего к холодному без работы: теплопроводность (без переноса вещества), конвекция (потоками жидкости/газа), излучение (волнами, даже в вакууме).", hint: "Три способа теплопередачи." },
+  { id: "d20", type: "definition", topic: "thermo", must: false, title: "Теплоёмкость и удельная теплоёмкость", answer: "Теплоёмкость $C = Q/\\Delta T$ — тепло для нагрева тела на 1 К. Удельная $c = Q/(m\\Delta T)$ — для 1 кг вещества на 1 К.", hint: "Молярная — для 1 моля ($C_V, C_p$)." },
+  { id: "d21", type: "definition", topic: "thermo", must: true, title: "Первый закон термодинамики", answer: "Количество теплоты, переданное системе, идёт на изменение её внутренней энергии и на совершение системой работы.", hint: "$Q = \\Delta U + A$; вечный двигатель 1-го рода невозможен." },
+  { id: "d22", type: "definition", topic: "phase", must: false, title: "Плавление, кристаллизация, парообразование, конденсация", answer: "Плавление (твёрдое → жидкое), кристаллизация (обратно), парообразование (испарение с поверхности + кипение по всему объёму), конденсация (пар → жидкость).", hint: "При фазовом переходе $T = \\text{const}$." },
+  { id: "d23", type: "definition", topic: "phase", must: true, title: "Насыщенный и ненасыщенный пар", answer: "Насыщенный пар находится в динамическом равновесии с жидкостью (испарение = конденсация); его давление $p_{\\text{н}}$ зависит только от $T$. У ненасыщенного $p < p_{\\text{н}}$.", hint: "Ненасыщенный подчиняется законам идеального газа." },
+  { id: "d24", type: "definition", topic: "phase", must: true, title: "Относительная влажность и точка росы", answer: "Относительная влажность — отношение парциального давления пара к давлению насыщенного пара при той же $T$ (в %). Точка росы — температура, при которой $\\varphi = 100\\%$.", hint: "При охлаждении воздуха $\\varphi$ растёт." },
+  { id: "d25", type: "definition", topic: "engine", must: false, title: "Тепловой двигатель", answer: "Устройство, превращающее внутреннюю энергию в механическую работу, работающее циклически.", hint: "Три элемента: нагреватель, рабочее тело, холодильник." },
+  { id: "d26", type: "definition", topic: "engine", must: true, title: "Второй закон термодинамики", answer: "Невозможен самопроизвольный переход тепла от холодного к горячему; невозможен вечный двигатель 2-го рода.", hint: "В замкнутой системе энтропия не убывает ($\\Delta S \\ge 0$)." }
+];
+
+/* =========================================================================
+ * 3. STATE & PERSISTENCE (localStorage)
+ * ========================================================================= */
+const STORAGE_KEY = "mkt_thermo_pro_v2";
+let st = loadState();
+let curQuizItem = null;
+let quizAnswered = false;
+let ttFilter = "all";
+let ttSlidesCount = 0;
+let ttAutoNext = false;
+let ttShowHints = true;
+let ttWeakOnly = false;
+let savedIds = loadSavedIds();
+let baseOnlyMust = false, baseOnlySaved = false, baseShowExplain = true;
+let quizAutoNext = false, quizShowExplain = true, quizOnlySaved = false;
+
+function loadSavedIds() {
+  try { return new Set(JSON.parse(localStorage.getItem("mkt_thermo_saved_v1") || "[]")); }
+  catch { return new Set(); }
+}
+function saveSavedIds() {
+  try { localStorage.setItem("mkt_thermo_saved_v1", JSON.stringify([...savedIds])); } catch {}
+}
+
+function loadState() {
+  try {
+    const r = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return { total: r.total || 0, correct: r.correct || 0, streak: r.streak || 0, stats: r.stats || {} };
+  } catch {
+    return { total: 0, correct: 0, streak: 0, stats: {} };
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {}
+}
+function errCount(id) {
+  return (st.stats[id] && st.stats[id].wrong) || 0;
+}
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2000);
+}
+
+/* =========================================================================
+ * 4. BULLETPROOF MATH RENDERER (KaTeX + Auto-upgrade + HTML/CSS fallback)
+ * ========================================================================= */
+function latexToHtmlFallback(src) {
+  let s = String(src)
+    .replace(/\\left\s*/g, "")
+    .replace(/\\right\s*/g, "")
+    .replace(/\\quad/g, " &nbsp;&nbsp; ")
+    .replace(/\\;/g, " ")
+    .replace(/\\,/g, "")
+    .replace(/\\cdot/g, "·")
+    .replace(/\\ge/g, "≥")
+    .replace(/\\le/g, "≤")
+    .replace(/\\approx/g, "≈")
+    .replace(/\\circ/g, "°")
+    .replace(/\\%/g, "%")
+    .replace(/\\Delta/g, "Δ")
+    .replace(/\\nu/g, "ν")
+    .replace(/\\rho/g, "ρ")
+    .replace(/\\lambda/g, "λ")
+    .replace(/\\eta/g, "η")
+    .replace(/\\varphi/g, "φ")
+    .replace(/\\gamma/g, "γ")
+    .replace(/\\ln/g, '<span class="m-txt">ln</span>');
+
+  function replaceBalanced(input, cmd, renderFn) {
+    let out = "";
+    let i = 0;
+    while (i < input.length) {
+      const idx = input.indexOf(cmd, i);
+      if (idx === -1) { out += input.slice(i); break; }
+      out += input.slice(i, idx);
+      let pos = idx + cmd.length;
+      while (pos < input.length && input[pos] === " ") pos++;
+      if (input[pos] !== "{") { out += cmd; i = idx + cmd.length; continue; }
+      let depth = 0, start = pos + 1;
+      for (; pos < input.length; pos++) {
+        if (input[pos] === "{") depth++;
+        else if (input[pos] === "}") { depth--; if (depth === 0) break; }
+      }
+      const arg1 = input.slice(start, pos);
+      pos++;
+      out += renderFn(arg1, () => {
+        while (pos < input.length && input[pos] === " ") pos++;
+        if (input[pos] !== "{") return "";
+        let d2 = 0, st2 = pos + 1;
+        for (; pos < input.length; pos++) {
+          if (input[pos] === "{") d2++;
+          else if (input[pos] === "}") { d2--; if (d2 === 0) break; }
+        }
+        const a2 = input.slice(st2, pos);
+        pos++;
+        return a2;
+      });
+      i = pos;
+    }
+    return out;
+  }
+
+  s = replaceBalanced(s, "\\text", a => `<span class="m-txt">${a}</span>`);
+  s = replaceBalanced(s, "\\bar", a => `<span class="m-bar">${latexToHtmlFallback(a)}</span>`);
+  s = replaceBalanced(s, "\\overline", a => `<span class="m-bar">${latexToHtmlFallback(a)}</span>`);
+  s = replaceBalanced(s, "\\sqrt", a => `<span class="m-sqrt"><span class="m-sqrt-sign">√</span><span class="m-sqrt-body">${latexToHtmlFallback(a)}</span></span>`);
+  s = replaceBalanced(s, "\\frac", (num, nextArg) => {
+    const den = nextArg();
+    return `<span class="m-frac"><span class="m-num">${latexToHtmlFallback(num)}</span><span class="m-den">${latexToHtmlFallback(den)}</span></span>`;
+  });
+
+  s = s.replace(/_\{([^}]+)\}/g, (_, g) => `<sub>${g}</sub>`);
+  s = s.replace(/\^\{([^}]+)\}/g, (_, g) => `<sup>${g}</sup>`);
+  s = s.replace(/_([a-zA-Z0-9а-яА-Я])/g, "<sub>$1</sub>");
+  s = s.replace(/\^([a-zA-Z0-9+\-°])/g, "<sup>$1</sup>");
+
+  s = s.replace(/[{}]/g, "");
+  s = s.replace(/=/g, '<span class="m-op">=</span>');
+  return s;
+}
+
+function updateKatexBadge() {
+  const badge = document.getElementById("katexBadge");
+  if (!badge) return;
+  if (window.katex && typeof window.katex.render === "function") {
+    badge.textContent = "KaTeX ✓";
+    badge.className = "rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-300";
+  } else {
+    badge.textContent = "офлайн-рендер";
+    badge.className = "rounded-full bg-amber-500/10 border border-amber-400/25 px-2 py-0.5 text-[10px] font-medium text-amber-300";
+  }
+}
+
+function renderTex(el, latex, display = false) {
+  if (!el) return;
+  el.dataset.latex = latex;
+  el.dataset.display = display ? "1" : "0";
+  if (window.katex && typeof window.katex.render === "function") {
+    try {
+      window.katex.render(latex, el, { throwOnError: false, displayMode: display });
+      return;
+    } catch {}
+  }
+  el.innerHTML = `<span class="math-fallback ${display ? "display" : ""}">${latexToHtmlFallback(latex)}</span>`;
+}
+
+function rerenderAllKatex() {
+  updateKatexBadge();
+  if (!(window.katex && typeof window.katex.render === "function")) return;
+  document.querySelectorAll("[data-latex]").forEach(el => {
+    try {
+      window.katex.render(el.dataset.latex, el, {
+        throwOnError: false,
+        displayMode: el.dataset.display === "1"
+      });
+    } catch {}
+  });
+}
+window.__onKatexReady = rerenderAllKatex;
+
+function renderRichText(el, text) {
+  el.innerHTML = "";
+  String(text).split(/(\$[^$]+\$)/g).forEach(part => {
+    if (part.startsWith("$") && part.endsWith("$")) {
+      const span = document.createElement("span");
+      renderTex(span, part.slice(1, -1), false);
+      el.appendChild(span);
+    } else if (part) {
+      el.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
+/* =========================================================================
+ * 5. HELPERS & STATS
+ * ========================================================================= */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderStats() {
+  const wr = st.total ? Math.round((st.correct / st.total) * 100) : 0;
+  document.getElementById("stWin").textContent = wr + "%";
+  document.getElementById("stTot").textContent = st.total;
+  document.getElementById("stStr").textContent = st.streak;
+  document.getElementById("stErr").textContent = Object.keys(st.stats).filter(k => st.stats[k].wrong > 0).length;
+  document.getElementById("baseCount").textContent = ITEMS.length;
+}
+
+function recordResult(item, isCorrect) {
+  st.total++;
+  if (!st.stats[item.id]) st.stats[item.id] = { right: 0, wrong: 0 };
+  if (isCorrect) {
+    st.correct++;
+    st.streak++;
+    st.stats[item.id].right++;
+  } else {
+    st.streak = 0;
+    st.stats[item.id].wrong++;
+  }
+  saveState();
+  renderStats();
+  renderMistakes();
+}
+
+/* =========================================================================
+ * 6. TAB 1: TIKTOK MODE (Vertical Scroll-Snap Feed + Progress + Arrows)
+ * ========================================================================= */
+function updateTtProgress() {
+  const feed = document.getElementById("tiktok-feed");
+  const fill = document.getElementById("ttProgressFill");
+  if (!feed || !fill || ttSlidesCount <= 1) return;
+  const maxScroll = feed.scrollHeight - feed.clientHeight;
+  const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (feed.scrollTop / maxScroll) * 100)) : 0;
+  fill.style.width = `${pct.toFixed(1)}%`;
+}
+
+function buildTikTokFeed() {
+  const feed = document.getElementById("tiktok-feed");
+  feed.innerHTML = "";
+
+  const basePool = ttWeakOnly ? ITEMS.filter(x => errCount(x.id) > 0) : ITEMS;
+  let slides = [];
+  if (ttFilter === "all") {
+    const formulas = basePool.filter(x => x.type === "formula").map(x => ({ kind: "formula", item: x }));
+    const defs = basePool.filter(x => x.type === "definition").map(x => ({ kind: "definition", item: x }));
+    const syms = ttWeakOnly ? [] : Object.entries(SYMS).slice(0, 18).map(([key, info]) => ({ kind: "symbol", key, info }));
+    const quizzes = basePool.map(x => ({ kind: "quiz", item: x }));
+    slides = shuffle([...formulas, ...defs, ...syms, ...shuffle(quizzes).slice(0, 18)]);
+  } else if (ttFilter === "must") {
+    const mustItems = basePool.filter(x => x.must);
+    slides = shuffle([
+      ...mustItems.map(x => ({ kind: x.type, item: x })),
+      ...mustItems.map(x => ({ kind: "quiz", item: x }))
+    ]);
+  } else if (ttFilter === "formula") {
+    slides = shuffle(basePool.filter(x => x.type === "formula").map(x => ({ kind: "formula", item: x })));
+  } else if (ttFilter === "definition") {
+    slides = shuffle(basePool.filter(x => x.type === "definition").map(x => ({ kind: "definition", item: x })));
+  } else if (ttFilter === "quiz") {
+    slides = shuffle(basePool.map(x => ({ kind: "quiz", item: x })));
+  }
+
+  if (!slides.length) {
+    feed.innerHTML = `<div class="rounded-2xl border border-white/10 bg-[#111722] p-8 text-center text-slate-300">
+      <div class="text-base font-bold text-white mb-1">Пока нет карточек под этот фильтр</div>
+      <p class="text-xs text-slate-400">Отключи тумблер «Только ошибки» или сделай пару попыток в тесте.</p>
+    </div>`;
+    ttSlidesCount = 0;
+    updateTtProgress();
+    return;
+  }
+
+  ttSlidesCount = slides.length;
+
+  slides.forEach((s, idx) => {
+    const slide = document.createElement("article");
+    slide.className = "tt-slide";
+
+    const badgeText = s.kind === "formula" ? "Формула" : s.kind === "definition" ? "Определение" : s.kind === "symbol" ? "Обозначение" : "Мини-тест";
+    const badgeCls = s.kind === "formula" ? "bg-blue-500/15 text-blue-300 border-blue-400/30" :
+                     s.kind === "definition" ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30" :
+                     s.kind === "symbol" ? "bg-purple-500/15 text-purple-300 border-purple-400/30" :
+                     "bg-amber-500/15 text-amber-300 border-amber-400/30";
+
+    const topBar = document.createElement("div");
+    topBar.className = "flex items-center justify-between gap-2 mb-3";
+    topBar.innerHTML = `
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}">${badgeText}</span>
+        ${s.item && s.item.must ? '<span class="rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 px-2.5 py-0.5 text-[11px] font-semibold">100% важное</span>' : ''}
+      </div>
+      <div class="flex items-center gap-2">
+        ${s.item ? `<button type="button" data-save-id="${s.item.id}" class="tt-save-btn rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition ${savedIds.has(s.item.id) ? 'bg-amber-500/20 border-amber-400/50 text-amber-300' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white'}">${savedIds.has(s.item.id) ? '★ В закладках' : '☆ Сохранить'}</button>` : ''}
+        <span class="mono text-[11px] text-slate-400">${idx + 1} / ${slides.length}</span>
+      </div>
+    `;
+    const saveBtn = topBar.querySelector(".tt-save-btn");
+    if (saveBtn && s.item) {
+      saveBtn.addEventListener("click", () => {
+        if (savedIds.has(s.item.id)) {
+          savedIds.delete(s.item.id);
+          saveBtn.textContent = "☆ Сохранить";
+          saveBtn.className = "tt-save-btn rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition bg-white/5 border-white/10 text-slate-400 hover:text-white";
+          showToast("Убрано из закладок");
+        } else {
+          savedIds.add(s.item.id);
+          saveBtn.textContent = "★ В закладках";
+          saveBtn.className = "tt-save-btn rounded-lg border px-2 py-0.5 text-[11px] font-semibold transition bg-amber-500/20 border-amber-400/50 text-amber-300";
+          showToast("Сохранено в закладки");
+        }
+        saveSavedIds();
+      });
+    }
+    slide.appendChild(topBar);
+
+    const body = document.createElement("div");
+    body.className = "flex-1 flex flex-col justify-center gap-4 my-2";
+
+    if (s.kind === "formula") {
+      const it = s.item;
+      const title = document.createElement("h2");
+      title.className = "text-xl sm:text-2xl font-bold text-white text-center leading-snug";
+      title.textContent = it.title;
+      body.appendChild(title);
+
+      const board = document.createElement("div");
+      board.className = "rounded-2xl bg-[#090d14] border border-white/10 px-4 py-6 sm:p-8 flex items-center justify-center overflow-x-auto";
+      renderTex(board, it.latex, true);
+      body.appendChild(board);
+
+      if (it.syms && it.syms.length) {
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap justify-center gap-2";
+        const detail = document.createElement("div");
+        detail.className = "hidden rounded-xl bg-blue-500/10 border border-blue-400/30 p-3 text-sm text-slate-200";
+        it.syms.forEach(key => {
+          const info = SYMS[key];
+          if (!info) return;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "rounded-xl bg-[#182132] border border-white/10 px-3 py-1.5 text-sm hover:border-blue-400 transition";
+          renderTex(chip, info.tex, false);
+          chip.addEventListener("click", () => {
+            const wasOpen = chip.classList.contains("border-blue-400") && !detail.classList.contains("hidden");
+            row.querySelectorAll("button").forEach(b => b.classList.remove("border-blue-400", "bg-blue-500/20"));
+            if (wasOpen) { detail.classList.add("hidden"); return; }
+            chip.classList.add("border-blue-400", "bg-blue-500/20");
+            detail.classList.remove("hidden");
+            detail.innerHTML = "";
+            const l1 = document.createElement("div");
+            const s1 = document.createElement("span"), s2 = document.createElement("span");
+            renderTex(s1, info.tex, false); renderTex(s2, info.unit, false);
+            l1.append(s1, document.createTextNode(` — ${info.name} (СИ: `), s2, document.createTextNode(")"));
+            const l2 = document.createElement("div");
+            l2.className = "mt-1.5 flex flex-wrap gap-2 items-center text-xs text-blue-200";
+            l2.appendChild(document.createTextNode("Как найти:"));
+            info.find.forEach(f => { const sp = document.createElement("span"); sp.className = "rounded bg-[#090d14] px-2 py-0.5"; renderTex(sp, f, false); l2.appendChild(sp); });
+            detail.append(l1, l2);
+          });
+          row.appendChild(chip);
+        });
+        body.append(row, detail);
+      }
+
+      const desc = document.createElement("p");
+      desc.className = "text-center text-sm sm:text-base text-slate-200 leading-relaxed";
+      renderRichText(desc, it.answer);
+      body.append(desc);
+      if (ttShowHints) {
+        const hint = document.createElement("p");
+        hint.className = "text-center text-xs text-slate-400";
+        renderRichText(hint, it.hint);
+        body.append(hint);
+        if (it.explain) {
+          const exp = document.createElement("div");
+          exp.className = "rounded-xl bg-blue-500/10 border border-blue-400/25 px-3.5 py-2.5 text-xs text-blue-100 leading-relaxed";
+          const lbl = document.createElement("span");
+          lbl.className = "font-semibold text-blue-300 mr-1.5";
+          lbl.textContent = "Почему так:";
+          const txt = document.createElement("span");
+          renderRichText(txt, it.explain);
+          exp.append(lbl, txt);
+          body.append(exp);
+        }
+      }
+    }
+
+    else if (s.kind === "definition") {
+      const it = s.item;
+      const title = document.createElement("h2");
+      title.className = "text-2xl sm:text-3xl font-bold text-white text-center leading-snug";
+      title.textContent = it.title;
+      const card = document.createElement("div");
+      card.className = "rounded-2xl bg-[#090d14] border border-white/10 p-5 sm:p-7 text-center";
+      const txt = document.createElement("p");
+      txt.className = "text-base sm:text-lg text-slate-100 leading-relaxed";
+      renderRichText(txt, it.answer);
+      card.append(txt);
+      if (ttShowHints) {
+        const hint = document.createElement("p");
+        hint.className = "mt-3 text-xs sm:text-sm text-slate-400";
+        renderRichText(hint, it.hint);
+        card.append(hint);
+      }
+      body.append(title, card);
+    }
+
+    else if (s.kind === "symbol") {
+      const big = document.createElement("div");
+      big.className = "text-5xl sm:text-6xl font-bold text-center text-blue-300 py-4";
+      renderTex(big, s.info.tex, true);
+      const name = document.createElement("h2");
+      name.className = "text-xl sm:text-2xl font-bold text-center text-white";
+      name.textContent = s.info.name;
+      const unitBox = document.createElement("div");
+      unitBox.className = "text-center text-sm text-slate-300";
+      const uSpan = document.createElement("span");
+      renderTex(uSpan, s.info.unit, false);
+      unitBox.append(document.createTextNode("Единица СИ: "), uSpan);
+      const finds = document.createElement("div");
+      finds.className = "flex flex-wrap justify-center gap-2 mt-2";
+      s.info.find.forEach(f => {
+        const sp = document.createElement("div");
+        sp.className = "rounded-xl bg-[#090d14] border border-white/10 px-3 py-2";
+        renderTex(sp, f, false);
+        finds.appendChild(sp);
+      });
+      body.append(big, name, unitBox, finds);
+    }
+
+    else if (s.kind === "quiz") {
+      const it = s.item;
+      const qTitle = document.createElement("h2");
+      qTitle.className = "text-lg sm:text-xl font-bold text-white leading-snug";
+      qTitle.textContent = it.type === "formula" ? `Какая формула соответствует: ${it.title}?` : `Что означает: ${it.title}?`;
+      body.appendChild(qTitle);
+
+      const pool = ITEMS.filter(x => x.id !== it.id && x.type === it.type);
+      const sameTopic = pool.filter(x => x.topic === it.topic);
+      const opts = shuffle([it, ...shuffle([...sameTopic, ...shuffle(pool.filter(x => x.topic !== it.topic))]).slice(0, 3)]);
+
+      const optsWrap = document.createElement("div");
+      optsWrap.className = "flex flex-col gap-2";
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "hidden mt-2 self-center rounded-xl bg-blue-500 text-slate-950 px-5 py-2.5 text-sm font-bold";
+      nextBtn.textContent = "Далее ↓";
+      nextBtn.addEventListener("click", () => {
+        const nextSlide = slide.nextElementSibling;
+        if (nextSlide) nextSlide.scrollIntoView({ behavior: "smooth" });
+      });
+
+      let done = false;
+      opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left rounded-xl bg-[#182132] border border-white/10 px-4 py-3 text-sm text-slate-100 hover:border-blue-400 transition overflow-x-auto";
+        if (it.type === "formula" && opt.latex) {
+          renderTex(btn, opt.latex, true);
+        } else {
+          renderRichText(btn, `${String.fromCharCode(65 + i)}. ${opt.answer}`);
+        }
+        btn.addEventListener("click", () => {
+          if (done) return;
+          done = true;
+          const ok = opt.id === it.id;
+          recordResult(it, ok);
+          optsWrap.querySelectorAll("button").forEach((b, j) => {
+            b.disabled = true;
+            if (opts[j].id === it.id) {
+              b.className = "w-full text-left rounded-xl bg-emerald-500/20 border border-emerald-400 px-4 py-3 text-sm text-emerald-100 overflow-x-auto";
+            } else if (opts[j].id === opt.id && !ok) {
+              b.className = "w-full text-left rounded-xl bg-rose-500/20 border border-rose-400 px-4 py-3 text-sm text-rose-100 overflow-x-auto";
+            }
+          });
+          if (it.explain && !slide.querySelector(".tt-q-exp")) {
+            const exp = document.createElement("div");
+            exp.className = "tt-q-exp rounded-xl bg-blue-500/10 border border-blue-400/25 px-3.5 py-2.5 text-xs text-blue-100 leading-relaxed";
+            const lbl = document.createElement("span");
+            lbl.className = "font-semibold text-blue-300 mr-1.5";
+            lbl.textContent = "Смысл:";
+            const txt = document.createElement("span");
+            renderRichText(txt, it.explain);
+            exp.append(lbl, txt);
+            optsWrap.after(exp);
+          }
+          nextBtn.classList.remove("hidden");
+          if (ttAutoNext && ok && slide.nextElementSibling) {
+            setTimeout(() => slide.nextElementSibling.scrollIntoView({ behavior: "smooth" }), 900);
+          }
+        });
+        optsWrap.appendChild(btn);
+      });
+      body.append(optsWrap, nextBtn);
+    }
+
+    slide.appendChild(body);
+
+    const navFooter = document.createElement("div");
+    navFooter.className = "flex items-center justify-between gap-2 pt-2 border-t border-white/5";
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "rounded-lg bg-white/5 border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/10 disabled:opacity-30";
+    prevBtn.textContent = "↑ Назад";
+    prevBtn.disabled = idx === 0;
+    prevBtn.addEventListener("click", () => {
+      if (slide.previousElementSibling) slide.previousElementSibling.scrollIntoView({ behavior: "smooth" });
+    });
+
+    const midHint = document.createElement("span");
+    midHint.className = "text-[11px] text-slate-500 truncate";
+    midHint.textContent = idx < slides.length - 1 ? "свайп вверх / вниз" : "конец ленты";
+
+    const nextSlideBtn = document.createElement("button");
+    nextSlideBtn.type = "button";
+    nextSlideBtn.className = "rounded-lg bg-white/5 border border-white/10 px-3 py-1.5 text-xs text-slate-300 hover:bg-white/10 disabled:opacity-30";
+    nextSlideBtn.textContent = "Дальше ↓";
+    nextSlideBtn.disabled = idx === slides.length - 1;
+    nextSlideBtn.addEventListener("click", () => {
+      if (slide.nextElementSibling) slide.nextElementSibling.scrollIntoView({ behavior: "smooth" });
+    });
+
+    navFooter.append(prevBtn, midHint, nextSlideBtn);
+    slide.appendChild(navFooter);
+
+    feed.appendChild(slide);
+  });
+
+  updateTtProgress();
+}
+
+/* =========================================================================
+ * 7. TAB 2: FULL BASE
+ * ========================================================================= */
+function renderBase() {
+  const q = document.getElementById("qSearch").value.trim().toLowerCase();
+  const sort = document.getElementById("qSort").value;
+  const type = document.getElementById("qType").value;
+  const topic = document.getElementById("qTopic").value;
+
+  const list = ITEMS.filter(it => {
+    if (type !== "all" && it.type !== type) return false;
+    if (topic !== "all" && it.topic !== topic) return false;
+    if (baseOnlyMust && !it.must) return false;
+    if (baseOnlySaved && !savedIds.has(it.id)) return false;
+    return !q || `${it.title} ${it.answer} ${it.hint} ${it.latex || ""}`.toLowerCase().includes(q);
+  }).sort((a, b) => {
+    if (sort === "priority") return (b.must - a.must) || (errCount(b.id) - errCount(a.id));
+    if (sort === "weak") return (errCount(b.id) - errCount(a.id)) || (b.must - a.must);
+    if (sort === "topic") return a.topic.localeCompare(b.topic, "ru");
+    return a.title.localeCompare(b.title, "ru");
+  });
+
+  const grid = document.getElementById("cardsGrid");
+  grid.innerHTML = "";
+
+  list.forEach(it => {
+    const card = document.createElement("article");
+    card.className = "rounded-2xl border border-white/10 bg-[#111722] p-4 flex flex-col gap-3 hover:border-blue-400/40 transition";
+    const err = errCount(it.id);
+
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-[15px] font-bold text-white leading-snug">${it.title}</h3>
+        <div class="flex flex-wrap justify-end gap-1 shrink-0">
+          ${it.must ? '<span class="rounded-full bg-amber-500/15 text-amber-300 px-2 py-0.5 text-[10px] font-semibold">100% важное</span>' : ''}
+          <span class="rounded-full ${it.type === 'formula' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300'} px-2 py-0.5 text-[10px] font-semibold">${it.type === 'formula' ? 'Формула' : 'Определение'}</span>
+          ${err ? `<span class="rounded-full bg-rose-500/15 text-rose-300 px-2 py-0.5 text-[10px] font-semibold">ошибок: ${err}</span>` : ''}
+        </div>
+      </div>
+    `;
+
+    if (it.type === "formula" && it.latex) {
+      const board = document.createElement("div");
+      board.className = "rounded-xl bg-[#090d14] border border-white/10 px-3 py-4 flex items-center justify-center overflow-x-auto min-h-[66px]";
+      renderTex(board, it.latex, true);
+      card.appendChild(board);
+
+      if (it.syms && it.syms.length) {
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center gap-1.5";
+        const lbl = document.createElement("span");
+        lbl.className = "text-[11px] text-slate-400 mr-0.5";
+        lbl.textContent = "Буквы:";
+        row.appendChild(lbl);
+
+        const detail = document.createElement("div");
+        detail.className = "hidden rounded-xl bg-blue-500/10 border-l-2 border-blue-400 px-3 py-2 text-xs leading-relaxed text-slate-100";
+
+        it.syms.forEach(key => {
+          const info = SYMS[key];
+          if (!info) return;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "rounded-lg bg-[#182132] border border-white/10 px-2.5 py-1 text-xs hover:border-blue-400 transition";
+          renderTex(chip, info.tex, false);
+          chip.addEventListener("click", () => {
+            const wasActive = chip.classList.contains("border-blue-400") && !detail.classList.contains("hidden");
+            row.querySelectorAll("button").forEach(b => b.classList.remove("border-blue-400", "bg-blue-500/20"));
+            if (wasActive) { detail.classList.add("hidden"); return; }
+            chip.classList.add("border-blue-400", "bg-blue-500/20");
+            detail.innerHTML = "";
+            const l1 = document.createElement("div");
+            const s1 = document.createElement("span"), s2 = document.createElement("span");
+            renderTex(s1, info.tex, false);
+            renderTex(s2, info.unit, false);
+            l1.append(s1, document.createTextNode(` — ${info.name} (СИ: `), s2, document.createTextNode(")"));
+            const l2 = document.createElement("div");
+            l2.className = "mt-1.5 flex flex-wrap gap-1.5 items-center text-blue-200";
+            l2.appendChild(document.createTextNode("Как найти:"));
+            info.find.forEach(f => {
+              const sp = document.createElement("span");
+              sp.className = "rounded bg-[#090d14] px-1.5 py-0.5";
+              renderTex(sp, f, false);
+              l2.appendChild(sp);
+            });
+            detail.append(l1, l2);
+            detail.classList.remove("hidden");
+          });
+          row.appendChild(chip);
+        });
+        card.append(row, detail);
+      }
+    }
+
+    const pDef = document.createElement("p");
+    pDef.className = "text-sm text-slate-100 leading-relaxed";
+    renderRichText(pDef, it.answer);
+    const pHint = document.createElement("p");
+    pHint.className = "text-xs text-slate-400 leading-relaxed";
+    renderRichText(pHint, it.hint);
+    card.append(pDef, pHint);
+    if (baseShowExplain && it.explain) {
+      const pExp = document.createElement("div");
+      pExp.className = "rounded-xl bg-blue-500/10 border border-blue-400/20 px-3 py-2 text-xs text-blue-100 leading-relaxed";
+      const lbl = document.createElement("span");
+      lbl.className = "font-semibold text-blue-300 mr-1";
+      lbl.textContent = "Почему так:";
+      const sp = document.createElement("span");
+      renderRichText(sp, it.explain);
+      pExp.append(lbl, sp);
+      card.append(pExp);
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================================
+ * 8. TAB 3: CLASSIC ADAPTIVE QUIZ
+ * ========================================================================= */
+function pickQuizItem() {
+  const scope = document.getElementById("zScope").value;
+  const prio = document.getElementById("zPrio").value;
+  let pool = ITEMS.filter(it => scope === "both" ? true : it.type === scope);
+  if (prio === "must") pool = pool.filter(it => it.must);
+  if (quizOnlySaved) pool = pool.filter(it => savedIds.has(it.id));
+  if (!pool.length) pool = ITEMS;
+  if (prio === "all") return pool[Math.floor(Math.random() * pool.length)];
+  const w = pool.map(it => (1 + (it.must ? 2.2 : 0) + errCount(it.id) * 3.5) * (curQuizItem && it.id === curQuizItem.id ? 0.15 : 1));
+  let r = Math.random() * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+
+function renderMistakes() {
+  const box = document.getElementById("mistakesBox");
+  const rows = Object.entries(st.stats)
+    .map(([id, s]) => ({ it: ITEMS.find(x => x.id === id), wrong: s.wrong || 0 }))
+    .filter(x => x.it && x.wrong > 0)
+    .sort((a, b) => b.wrong - a.wrong);
+  if (!rows.length) {
+    box.innerHTML = '<div class="text-xs text-slate-400">Ошибок пока нет — всё чисто.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  rows.forEach(({ it, wrong }) => {
+    const d = document.createElement("div");
+    d.className = "rounded-xl bg-[#182132] border border-white/10 p-2.5 text-xs";
+    const h = document.createElement("div"); h.className = "font-bold text-white"; h.textContent = it.title;
+    const c = document.createElement("div"); c.className = "mono text-rose-400 text-[11px] my-0.5"; c.textContent = `ошибок: ${wrong}`;
+    const a = document.createElement("div"); a.className = "text-slate-300";
+    if (it.type === "formula" && it.latex) renderTex(a, it.latex, false);
+    else renderRichText(a, it.answer);
+    d.append(h, c, a);
+    box.appendChild(d);
+  });
+}
+
+function renderQuiz() {
+  quizAnswered = false;
+  curQuizItem = pickQuizItem();
+  const mode = document.getElementById("zMode").value;
+  const card = document.getElementById("quizCard");
+  const err = errCount(curQuizItem.id);
+
+  card.innerHTML = `
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div class="flex flex-wrap gap-1.5">
+        ${curQuizItem.must ? '<span class="rounded-full bg-amber-500/15 text-amber-300 px-2.5 py-0.5 text-[11px] font-semibold">100% важное</span>' : ''}
+        <span class="rounded-full ${curQuizItem.type === 'formula' ? 'bg-blue-500/15 text-blue-300' : 'bg-emerald-500/15 text-emerald-300'} px-2.5 py-0.5 text-[11px] font-semibold">${curQuizItem.type === 'formula' ? 'Формула' : 'Определение'}</span>
+        ${err ? `<span class="rounded-full bg-rose-500/15 text-rose-300 px-2.5 py-0.5 text-[11px] font-semibold">ошибок: ${err}</span>` : ''}
+      </div>
+      <span class="text-[11px] text-slate-400">Бесконечный тест</span>
+    </div>
+  `;
+
+  if (mode === "mc") {
+    const prompt = document.createElement("h2");
+    prompt.className = "text-lg sm:text-xl font-bold text-white mb-4";
+    prompt.textContent = curQuizItem.type === "formula" ? `Выбери верную формулу: ${curQuizItem.title}` : `Что означает: ${curQuizItem.title}?`;
+    card.appendChild(prompt);
+
+    const pool = ITEMS.filter(x => x.id !== curQuizItem.id && x.type === curQuizItem.type);
+    const sameTopic = pool.filter(x => x.topic === curQuizItem.topic);
+    const opts = shuffle([curQuizItem, ...shuffle([...sameTopic, ...shuffle(pool.filter(x => x.topic !== curQuizItem.topic))]).slice(0, 3)]);
+
+    const optsBox = document.createElement("div");
+    optsBox.className = "flex flex-col gap-2.5";
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "hidden mt-4 rounded-xl bg-blue-500 text-slate-950 px-5 py-2.5 text-sm font-bold";
+    nextBtn.textContent = "Следующий вопрос →";
+    nextBtn.addEventListener("click", renderQuiz);
+
+    opts.forEach((opt, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "w-full text-left rounded-xl bg-[#182132] border border-white/10 px-4 py-3 text-sm text-white hover:border-blue-400 transition overflow-x-auto";
+      if (curQuizItem.type === "formula" && opt.latex) renderTex(btn, opt.latex, true);
+      else renderRichText(btn, `${String.fromCharCode(65 + i)}. ${opt.answer}`);
+
+      btn.addEventListener("click", () => {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const ok = opt.id === curQuizItem.id;
+        recordResult(curQuizItem, ok);
+        optsBox.querySelectorAll("button").forEach((b, j) => {
+          b.disabled = true;
+          if (opts[j].id === curQuizItem.id) b.className = "w-full text-left rounded-xl bg-emerald-500/20 border border-emerald-400 px-4 py-3 text-sm text-emerald-100 overflow-x-auto";
+          else if (opts[j].id === opt.id && !ok) b.className = "w-full text-left rounded-xl bg-rose-500/20 border border-rose-400 px-4 py-3 text-sm text-rose-100 overflow-x-auto";
+        });
+        if (quizShowExplain && curQuizItem.explain && !card.querySelector(".q-exp")) {
+          const exp = document.createElement("div");
+          exp.className = "q-exp mt-3 rounded-xl bg-blue-500/10 border border-blue-400/25 px-3.5 py-2.5 text-xs text-blue-100 leading-relaxed";
+          const lbl = document.createElement("span");
+          lbl.className = "font-semibold text-blue-300 mr-1.5";
+          lbl.textContent = "Почему так:";
+          const txt = document.createElement("span");
+          renderRichText(txt, curQuizItem.explain);
+          exp.append(lbl, txt);
+          nextBtn.before(exp);
+        }
+        nextBtn.classList.remove("hidden");
+        if (quizAutoNext && ok) setTimeout(renderQuiz, 900);
+      });
+      optsBox.appendChild(btn);
+    });
+    card.append(optsBox, nextBtn);
+  } else {
+    const prompt = document.createElement("h2");
+    prompt.className = "text-lg sm:text-xl font-bold text-white mb-3";
+    prompt.textContent = `Вспомни вслух или на бумаге: ${curQuizItem.title}`;
+    const showBtn = document.createElement("button");
+    showBtn.type = "button";
+    showBtn.className = "rounded-xl bg-[#182132] border border-white/15 px-4 py-2.5 text-sm font-semibold text-white hover:border-blue-400 transition";
+    showBtn.textContent = "Показать ответ";
+
+    const revBox = document.createElement("div");
+    revBox.className = "hidden mt-3 rounded-xl bg-[#090d14] border border-blue-400/30 p-4";
+    if (curQuizItem.type === "formula" && curQuizItem.latex) {
+      const m = document.createElement("div");
+      m.className = "mb-3 overflow-x-auto";
+      renderTex(m, curQuizItem.latex, true);
+      revBox.appendChild(m);
+    }
+    const rt = document.createElement("div"); rt.className = "text-sm font-medium text-white"; renderRichText(rt, curQuizItem.answer);
+    const rh = document.createElement("div"); rh.className = "text-xs text-slate-400 mt-1.5"; renderRichText(rh, curQuizItem.hint);
+    revBox.append(rt, rh);
+
+    const selfRow = document.createElement("div");
+    selfRow.className = "hidden mt-3 flex flex-wrap gap-2";
+    const bOk = document.createElement("button");
+    bOk.type = "button"; bOk.className = "flex-1 rounded-xl bg-emerald-500 text-slate-950 px-4 py-2.5 text-sm font-bold"; bOk.textContent = "Верно";
+    const bBad = document.createElement("button");
+    bBad.type = "button"; bBad.className = "flex-1 rounded-xl bg-rose-500 text-white px-4 py-2.5 text-sm font-bold"; bBad.textContent = "Не верно";
+    bOk.addEventListener("click", () => { recordResult(curQuizItem, true); renderQuiz(); });
+    bBad.addEventListener("click", () => { recordResult(curQuizItem, false); renderQuiz(); });
+    selfRow.append(bOk, bBad);
+
+    showBtn.addEventListener("click", () => {
+      revBox.classList.remove("hidden");
+      selfRow.classList.remove("hidden");
+    });
+
+    card.append(prompt, showBtn, revBox, selfRow);
+  }
+}
+
+/* =========================================================================
+ * 9. TAB 4: ALL SYMBOLS TABLE
+ * ========================================================================= */
+function renderSymsTable() {
+  const q = document.getElementById("symSearch").value.trim().toLowerCase();
+  const tb = document.getElementById("symsBody");
+  tb.innerHTML = "";
+  Object.values(SYMS)
+    .filter(s => !q || `${s.name} ${s.tex}`.toLowerCase().includes(q))
+    .forEach(s => {
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-white/[0.03] transition";
+      const td1 = document.createElement("td"); td1.className = "py-3 px-4 text-lg text-blue-300"; renderTex(td1, s.tex, false);
+      const td2 = document.createElement("td"); td2.className = "py-3 px-4 text-sm text-white font-medium"; td2.textContent = s.name;
+      const td3 = document.createElement("td"); td3.className = "py-3 px-4 text-sm text-slate-300"; renderTex(td3, s.unit, false);
+      const td4 = document.createElement("td"); td4.className = "py-3 px-4";
+      const wrap = document.createElement("div"); wrap.className = "flex flex-wrap gap-1.5 items-center";
+      s.find.forEach(f => {
+        const sp = document.createElement("span");
+        sp.className = "rounded-lg bg-[#090d14] border border-white/10 px-2 py-1 text-xs";
+        renderTex(sp, f, false);
+        wrap.appendChild(sp);
+      });
+      td4.appendChild(wrap);
+      tr.append(td1, td2, td3, td4);
+      tb.appendChild(tr);
+    });
+}
+
+/* =========================================================================
+ * 10. EVENT WIRING & INITIALIZATION
+ * ========================================================================= */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.className = "tab-btn flex-1 shrink-0 rounded-xl border border-white/10 bg-[#111722] text-slate-400 px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition hover:text-white";
+    });
+    btn.className = "tab-btn flex-1 shrink-0 rounded-xl border border-blue-400/50 bg-blue-500/15 text-blue-300 px-3.5 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition";
+    const t = btn.dataset.tab;
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+    document.getElementById(`tab-${t}`).classList.remove("hidden");
+    if (t === "base") renderBase();
+    else if (t === "quiz") { renderMistakes(); renderQuiz(); }
+    else if (t === "syms") renderSymsTable();
+  });
+});
+
+document.querySelectorAll(".tt-filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    ttFilter = btn.dataset.ttFilter;
+    document.querySelectorAll(".tt-filter-btn").forEach(b => {
+      b.className = "tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-[#182132] text-slate-300 border border-white/10 transition";
+    });
+    btn.className = "tt-filter-btn shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-blue-500 text-slate-950 transition";
+    buildTikTokFeed();
+    document.getElementById("tiktok-feed").scrollTop = 0;
+  });
+});
+
+document.getElementById("ttShuffleBtn").addEventListener("click", () => {
+  buildTikTokFeed();
+  document.getElementById("tiktok-feed").scrollTop = 0;
+  showToast("Лента перемешана");
+});
+
+document.getElementById("tiktok-feed").addEventListener("scroll", updateTtProgress, { passive: true });
+
+document.getElementById("ttAutoNext").addEventListener("change", e => {
+  ttAutoNext = e.target.checked;
+  showToast(ttAutoNext ? "Авто-переход включён" : "Авто-переход выключен");
+});
+document.getElementById("ttShowHints").addEventListener("change", e => {
+  ttShowHints = e.target.checked;
+  buildTikTokFeed();
+  document.getElementById("tiktok-feed").scrollTop = 0;
+});
+document.getElementById("ttWeakOnly").addEventListener("change", e => {
+  ttWeakOnly = e.target.checked;
+  buildTikTokFeed();
+  document.getElementById("tiktok-feed").scrollTop = 0;
+});
+document.getElementById("ttJumpErrBtn").addEventListener("click", () => {
+  const errTotal = Object.keys(st.stats).filter(k => st.stats[k].wrong > 0).length;
+  if (!errTotal) { showToast("Ошибок пока нет"); return; }
+  ttWeakOnly = true;
+  document.getElementById("ttWeakOnly").checked = true;
+  buildTikTokFeed();
+  document.getElementById("tiktok-feed").scrollTop = 0;
+  showToast(`Показаны слабые места (${errTotal})`);
+});
+
+["qSearch", "qSort", "qType", "qTopic"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderBase);
+  document.getElementById(id).addEventListener("change", renderBase);
+});
+["zScope", "zMode", "zPrio"].forEach(id => document.getElementById(id).addEventListener("change", renderQuiz));
+document.getElementById("symSearch").addEventListener("input", renderSymsTable);
+
+document.getElementById("baseOnlyMust").addEventListener("change", e => { baseOnlyMust = e.target.checked; renderBase(); });
+document.getElementById("baseOnlySaved").addEventListener("change", e => { baseOnlySaved = e.target.checked; renderBase(); });
+document.getElementById("baseShowExplain").addEventListener("change", e => { baseShowExplain = e.target.checked; renderBase(); });
+
+document.getElementById("quizAutoNext").addEventListener("change", e => { quizAutoNext = e.target.checked; showToast(quizAutoNext ? "Авто-переход в тесте включён" : "Авто-переход выключен"); });
+document.getElementById("quizShowExplain").addEventListener("change", e => { quizShowExplain = e.target.checked; });
+document.getElementById("quizOnlySaved").addEventListener("change", e => { quizOnlySaved = e.target.checked; renderQuiz(); });
+document.getElementById("resetBtn").addEventListener("click", () => {
+  st = { total: 0, correct: 0, streak: 0, stats: {} };
+  saveState();
+  renderStats();
+  renderMistakes();
+  renderQuiz();
+  showToast("Статистика сброшена");
+});
+
+document.addEventListener("keydown", e => {
+  if (document.getElementById("tab-tiktok").classList.contains("hidden")) return;
+  const feed = document.getElementById("tiktok-feed");
+  if (e.key === "ArrowDown") { e.preventDefault(); feed.scrollBy({ top: feed.clientHeight, behavior: "smooth" }); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); feed.scrollBy({ top: -feed.clientHeight, behavior: "smooth" }); }
+});
+
+window.addEventListener("load", () => {
+  renderStats();
+  buildTikTokFeed();
+  renderBase();
+  renderSymsTable();
+  updateKatexBadge();
+  // Extra pass in case deferred KaTeX finishes right after load
+  setTimeout(rerenderAllKatex, 350);
+  setTimeout(rerenderAllKatex, 1200);
+});
+</script>
+</body>
+</html>
