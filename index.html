@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light" data-font="inter" data-size="md">
+<html lang="ru" data-theme="dark" data-font="inter" data-size="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Русский язык · Подготовка к экзамену (v6.4.4)</title>
+  <title>Русский язык · Подготовка к экзамену (v9.2)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%2360a5fa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M16 44L25 20h5l9 24h-5.2l-1.9-5.4h-8.8L21.2 44H16zm8.5-9.8h5.8L27.4 25.4l-2.9 8.8zM42 20h5.2v24H42V20z' fill='%23ffffff'/%3E%3Cpath d='M48 20c3.5 0 6 2.3 6 5.8s-2.5 5.8-6 5.8h-2V20h2z' fill='%23dbeafe' opacity='.9'/%3E%3Ccircle cx='50' cy='40' r='3.2' fill='%23fde047'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -245,17 +246,42 @@
     .tab-panel {
       display: none;
       opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.34s var(--ease-m3), transform 0.34s var(--ease-m3);
+      transform: translateY(14px) scale(0.992);
+      filter: blur(4px);
+      transition: opacity 0.32s var(--ease-m3), transform 0.38s var(--ease-spring), filter 0.28s var(--ease-m3);
+      will-change: opacity, transform, filter;
     }
     .tab-panel.active { display: block; }
-    .tab-panel.visible { opacity: 1; transform: translateY(0); }
+    .tab-panel.visible { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 
-    .skeleton-wrap { position: relative; z-index: 2; display: grid; gap: 12px; }
-    .sk-card { background-color: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-lg); padding: 20px; }
-    .sk-line { height: 14px; border-radius: 8px; background-color: var(--surface-variant); margin-bottom: 10px; animation: pulseSk 1.1s infinite ease-in-out; }
-    .sk-line.w40 { width: 40%; } .sk-line.w80 { width: 80%; height: 18px; } .sk-line.w60 { width: 60%; margin-bottom: 0; }
-    @keyframes pulseSk { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+    .skeleton-wrap {
+      position: relative; z-index: 2; display: grid; gap: 12px;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.2s var(--ease-m3), transform 0.24s var(--ease-m3);
+    }
+    .skeleton-wrap.show { opacity: 1; transform: translateY(0); }
+    .sk-card {
+      background-color: var(--surface); border: 1px solid var(--outline);
+      border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);
+    }
+    .sk-line {
+      position: relative; overflow: hidden;
+      height: 14px; border-radius: 8px;
+      background-color: var(--surface-variant); margin-bottom: 10px;
+    }
+    .sk-line::after {
+      content: ""; position: absolute; inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(140, 191, 255, 0.16), transparent);
+      animation: shimmerSk 1.25s infinite var(--ease-m3);
+    }
+    [data-theme="light"] .sk-line::after {
+      background: linear-gradient(90deg, transparent, rgba(26, 95, 180, 0.12), transparent);
+    }
+    .sk-line.w40 { width: 38%; height: 12px; }
+    .sk-line.w80 { width: 82%; height: 18px; }
+    .sk-line.w60 { width: 58%; margin-bottom: 0; }
+    @keyframes shimmerSk { 100% { transform: translateX(100%); } }
 
     /* ============================================================
        ANIMATED BOTTOM NAV
@@ -317,12 +343,13 @@
     /* ============================================================
        CUSTOM MULTI-SELECT (ИСПРАВЛЕН Z-INDEX)
     ============================================================ */
-    .ms-wrap { position: relative; z-index: 35; }
+    .ms-wrap { position: relative; z-index: 35; min-width: 0; max-width: 100%; }
     .ms-trigger {
-      width: 100%; min-height: 44px; padding: 9px 14px; border-radius: 14px;
+      width: 100%; max-width: 100%; min-width: 0; min-height: 44px; padding: 9px 14px; border-radius: 14px;
       border: 1px solid var(--outline); background-color: var(--surface-variant);
       color: var(--text); font-size: 0.84rem; font-weight: 600;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer;
+      overflow: hidden;
       transition: border-color 0.22s var(--ease-m3), background-color 0.22s, transform 0.16s var(--ease-spring);
     }
     .ms-trigger:hover { background-color: var(--surface-hover); }
@@ -374,10 +401,11 @@
       gap: 11px;
       transition: border-color 0.25s, box-shadow 0.25s;
     }
-    .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; min-width: 0; }
+    .toolbar-row > * { min-width: 0; max-width: 100%; }
 
-    .search-box { position: relative; width: 100%; min-height: 44px; flex: 1 1 100%; }
-    .toolbar-row > .search-box { flex: 1 1 220px; width: auto; }
+    .search-box { position: relative; width: 100%; min-height: 44px; flex: 1 1 100%; min-width: 0; }
+    .toolbar-row > .search-box { flex: 1 1 220px; width: auto; min-width: 0; }
     .search-box input {
       width: 100%; height: 44px; padding: 0 14px 0 40px; border-radius: 999px;
       border: 1px solid var(--outline); background-color: var(--surface-variant);
@@ -612,6 +640,29 @@
     .tt-fab:hover { background-color: var(--surface-variant); transform: scale(1.08); }
     .tt-fab:active { transform: scale(0.92); }
 
+
+    .acc {
+      position: relative;
+      display: inline-block;
+      font-style: inherit;
+    }
+    .acc::after {
+      content: "";
+      position: absolute;
+      left: 55%;
+      top: 0.04em;
+      width: 0.25em;
+      height: 0.095em;
+      background: currentColor;
+      border-radius: 999px;
+      transform: translateX(-50%) rotate(-38deg);
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .acc-yo::after {
+      display: none;
+    }
+
     .toast {
       position: fixed; bottom: calc(var(--nav-h) + 18px); left: 50%; transform: translateX(-50%) translateY(20px);
       background-color: var(--on-primary-container); color: var(--surface-solid);
@@ -621,13 +672,23 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    #printExportRoot { display: none; }
     @media print {
-      .app-header, .bottom-nav, .toolbar-card, .focus-widget, .header-popover, #bgFocusCanvas, .no-print, .toast { display: none !important; }
-      body { background: #fff !important; color: #000 !important; padding: 0 !important; }
-      .tab-panel { display: none !important; }
-      #tab-table { display: block !important; opacity: 1 !important; transform: none !important; }
-      .table-wrap { border: none !important; box-shadow: none !important; }
-      .table-scroll { max-height: none !important; overflow: visible !important; }
+      .app-header, .bottom-nav, .toolbar-card, .focus-widget, .header-popover, #bgFocusCanvas, .no-print, .toast, .container, .term-modal-backdrop, .gap-popover { display: none !important; }
+      html, body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+      #printExportRoot { display: block !important; padding: 14px 18px; font-family: var(--font-body), sans-serif; color: #111; }
+      .pe-head { border-bottom: 2px solid #1a5fb4; padding-bottom: 8px; margin-bottom: 12px; }
+      .pe-title { font-size: 16pt; font-weight: 800; color: #0c366b; }
+      .pe-meta { font-size: 9.5pt; color: #475569; margin-top: 2px; }
+      .pe-table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+      .pe-table th, .pe-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+      .pe-table th { background: #e6effb; color: #0c366b; font-weight: 700; }
+      .pe-table tr { break-inside: avoid; page-break-inside: avoid; }
+      .pe-cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+      .pe-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 11px; break-inside: avoid; page-break-inside: avoid; }
+      .pe-card-top { display: flex; justify-content: space-between; gap: 8px; font-size: 8.5pt; font-weight: 700; color: #1a5fb4; margin-bottom: 4px; }
+      .pe-card-title { font-size: 10pt; font-weight: 700; margin-bottom: 4px; }
+      .pe-card-body { font-size: 9pt; line-height: 1.45; }
     }
   
     .script-box { background-color: var(--info-bg); color: var(--info); padding: 10px 13px; border-radius: var(--radius-sm); font-size: 0.85rem; border-left: 3px solid var(--primary); }
@@ -637,7 +698,7 @@
 
 
     /* ============================================================
-       v6.4.4: ТАБЛИЦА НА ТЕЛЕФОНЕ (ZOOM / PAN / GESTURES)
+       v6.5.0: ТАБЛИЦА НА ТЕЛЕФОНЕ (ZOOM / PAN / GESTURES)
     ============================================================ */
     .table-hud {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
@@ -690,7 +751,7 @@
     }
 
     /* ============================================================
-       v6.4.4: ЛОГИКА ТЕСТА (БЛОКИРОВКА ПРОВЕРКИ / ДАЛЕЕ / СТАТУСЫ)
+       v6.5.0: ЛОГИКА ТЕСТА (БЛОКИРОВКА ПРОВЕРКИ / ДАЛЕЕ / СТАТУСЫ)
     ============================================================ */
     .quiz-status-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -703,6 +764,223 @@
       opacity: 0.48; cursor: not-allowed; transform: none !important; box-shadow: none !important;
     }
     .ctor-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  
+    
+    /* ============================================================
+       v7.0: ЧИТАЕМАЯ ТИПОГРАФИКА, НОРМАЛЬНЫЙ ВЕРХНИЙ ЛЕВЫЙ УГОЛ,
+       КОНКРЕТНАЯ БАЗА, ТАБЛИЦЫ, ТЕСТЫ И ОТВЕТЫ
+    ============================================================ */
+    .term-link {
+      display: inline;
+      color: var(--primary);
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(140, 191, 255, 0.55);
+      border-radius: 2px;
+      padding: 0 1px;
+      font-weight: 600;
+      font-size: inherit;
+      line-height: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+    }
+    [data-theme="light"] .term-link {
+      border-bottom-color: rgba(26, 95, 180, 0.45);
+    }
+    .term-link:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Убираем тёмные прямоугольники вокруг подчёркнутых слов внутри карточек */
+    .kb-card .term-link,
+    .tt-card .term-link,
+    table.sheets-table .term-link {
+      background: transparent !important;
+    }
+
+    .simple-box {
+      display: none;
+      background-color: var(--surface-variant);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      border-left: 3.5px solid var(--primary);
+      animation: popIn 0.24s var(--ease-m3);
+    }
+    .kb-card.show-simple .simple-box,
+    body.simple-mode .simple-box { display: block; }
+
+    .norms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .norm-item {
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .norm-item strong { color: var(--primary); display: block; margin-bottom: 2px; }
+
+    /* Модалка терминов */
+    .term-modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(8, 15, 28, 0.62);
+      backdrop-filter: blur(5px);
+      z-index: 220;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .term-modal-backdrop.open { display: flex; }
+    @media (min-width: 760px) { .term-modal-backdrop { align-items: center; padding: 20px; } }
+    .term-modal {
+      width: 100%; max-width: 620px; max-height: 86vh; overflow-y: auto;
+      background: var(--surface-solid); border: 1px solid var(--outline);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      box-shadow: var(--shadow-float); padding: 20px 22px 26px;
+      animation: popIn 0.24s var(--ease-spring);
+    }
+    @media (min-width: 760px) { .term-modal { border-radius: var(--radius-lg); } }
+    .term-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .term-modal-title { font-size: 1.15rem; font-weight: 800; color: var(--on-primary-container); }
+    .term-modal-cat { font-size: 0.72rem; font-weight: 700; color: var(--on-primary-container); background: var(--primary-container); padding: 3px 10px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
+    .term-modal-body { display: flex; flex-direction: column; gap: 10px; font-size: 0.89rem; }
+    .term-related { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    /* Десктоп: боковой сайдбар занимает левый угол нормально, без пустых дыр */
+    @media (min-width: 1024px) {
+      body { padding-bottom: 28px; padding-left: 248px; }
+      .bottom-nav {
+        top: var(--header-h); bottom: 0; left: 0; right: auto;
+        width: 248px; height: auto;
+        grid-template-columns: 1fr; grid-template-rows: auto;
+        align-content: start; padding: 16px 12px; gap: 6px;
+        border-top: none; border-right: 1px solid var(--outline);
+        box-shadow: var(--shadow-sm);
+      }
+      .nav-pill-slider { display: none; }
+      .nav-btn {
+        height: 50px; flex-direction: row; justify-content: flex-start;
+        padding: 0 14px; gap: 12px; border-radius: 14px; font-size: 0.9rem;
+      }
+      .nav-btn.active { background-color: var(--primary-container); }
+      .nav-btn .n-ico { height: auto; }
+      .sidebar-meta {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 14px;
+        background: var(--surface-variant);
+        border: 1px solid var(--outline);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .sidebar-meta strong { color: var(--on-primary-container); font-size: 0.82rem; }
+      .sidebar-stat-row { display: flex; justify-content: space-between; align-items: center; }
+      .container { max-width: 1360px; padding: 20px 26px 36px; }
+    }
+    @media (max-width: 1023px) {
+      .sidebar-meta { display: none; }
+    }
+
+    /* Ответы в тесте (разбор и шпаргалка после проверки) */
+    .quiz-answer-key {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      border: 1px solid var(--outline);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+    .quiz-review-list {
+      margin-top: 14px;
+      display: grid;
+      gap: 8px;
+      text-align: left;
+    }
+    .quiz-review-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--outline);
+      background: var(--bg);
+      font-size: 0.82rem;
+    }
+    .quiz-review-item.ok { border-left: 4px solid var(--success); }
+    .quiz-review-item.bad { border-left: 4px solid var(--error); }
+
+    /* v8.0 fixes */
+    .sidebar-meta { display: none !important; }
+    @media (min-width: 1024px) {
+      body { padding-bottom: 28px; padding-left: 224px; }
+      .bottom-nav {
+        top: var(--header-h); bottom: 0; left: 0; right: auto;
+        width: 224px; height: auto;
+        grid-template-columns: 1fr; grid-template-rows: auto;
+        align-content: start; padding: 14px 10px; gap: 6px;
+        border-top: none; border-right: 1px solid var(--outline);
+        box-shadow: var(--shadow-sm);
+      }
+      .container { max-width: 1400px; padding: 20px 26px 36px; }
+    }
+    .answer-block {
+      background: var(--info-bg);
+      color: var(--info);
+      border-left: 3.5px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.87rem;
+      line-height: 1.6;
+    }
+    .answer-block strong { display: block; margin-bottom: 4px; }
+    .glossary-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-md);
+      padding: 11px 15px; margin-bottom: 14px; font-size: 0.82rem; color: var(--text-muted);
+    }
+    .test-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 960px) {
+      .test-layout { grid-template-columns: 1.45fr 0.85fr; align-items: start; }
+    }
+    .cheatsheet-card {
+      background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-lg);
+      padding: 18px; box-shadow: var(--shadow-sm);
+    }
+    .cheatsheet-card h3 { font-size: 1rem; color: var(--on-primary-container); margin-bottom: 10px; }
+    .cheat-item { padding: 8px 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--outline); margin-bottom: 8px; font-size: 0.82rem; }
+    .cheat-item strong { color: var(--primary); display: block; margin-bottom: 2px; }
+
+
+    html, body { max-width: 100%; overflow-x: clip; }
+    .toolbar-card, .cards-grid, .kb-card, .glossary-strip, .section-heading { max-width: 100%; min-width: 0; }
+    .ms-menu { max-width: min(360px, calc(100vw - 28px)); width: 100%; }
+    @media (min-width: 1024px) {
+      .bottom-nav { top: 0 !important; padding-top: calc(var(--header-h) + 14px) !important; z-index: 55; }
+      .app-header { z-index: 60; }
+    }
+    .search-meta-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; color: var(--text-muted); margin-top: -2px; }
+    .search-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .search-chip-btn { border: 1px solid var(--outline); background: var(--surface-variant); color: var(--on-primary-container); border-radius: 999px; padding: 3px 10px; font-size: 0.73rem; font-weight: 600; cursor: pointer; }
+    .search-chip-btn:hover { background: var(--surface-hover); border-color: var(--primary); }
+    .answer-mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.76rem; color: var(--text-muted); }
+    .copy-ans-btn { border: 1px solid var(--outline); background: var(--surface-solid); color: var(--on-primary-container); border-radius: 999px; padding: 4px 10px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .copy-ans-btn:hover { background: var(--surface-hover); }
+    .empty-state-card { background: var(--surface); border: 1px dashed var(--outline); border-radius: var(--radius-lg); padding: 20px; text-align: center; color: var(--text-muted); }
 
   </style>
 </head>
@@ -734,7 +1012,21 @@
 
   <header class="app-header">
     <div class="brand">
-      <div class="brand-badge">АЯ</div>
+      <div class="brand-badge" style="padding:0; background:transparent; border:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" style="border-radius:12px; display:block; box-shadow:0 4px 12px rgba(37,99,235,0.28);">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#60a5fa"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#brandGrad)"/>
+          <path d="M16 44L25 20h5l9 24h-5.2l-1.9-5.4h-8.8L21.2 44H16zm8.5-9.8h5.8L27.4 25.4l-2.9 8.8z" fill="#ffffff"/>
+          <path d="M40.5 20H46v24h-5.5V20z" fill="#e0f2fe"/>
+          <path d="M46 20c3.6 0 6 2.3 6 5.8s-2.4 5.8-6 5.8h-2V20h2z" fill="#bfdbfe"/>
+          <circle cx="49" cy="40.5" r="3.2" fill="#fde047"/>
+        </svg>
+      </div>
       <div class="brand-text">
         <div class="brand-title">Русский язык · Подготовка к экзамену</div>
         <div class="brand-sub">База знаний, таблицы, тест и конструктор</div>
@@ -763,14 +1055,14 @@
       <button type="button" class="pop-opt" style="padding:3px 9px; font-size:0.7rem;" id="bgQuickToggleBtn">Вкл</button>
     </div>
     <div class="pop-grid" id="bgModePicker">
-      <button type="button" class="pop-opt active" data-mode="soap">Мыло</button>
+      <button type="button" class="pop-opt" data-mode="soap">Мыло</button>
       <button type="button" class="pop-opt" data-mode="ball">Шарик</button>
       <button type="button" class="pop-opt" data-mode="sand">Волны</button>
       <button type="button" class="pop-opt" data-mode="bubbles">Пузырьки</button>
       <button type="button" class="pop-opt" data-mode="stars">Звёзды</button>
       <button type="button" class="pop-opt" data-mode="grid">Сетка точек</button>
       <button type="button" class="pop-opt" data-mode="fireflies">Светлячки</button>
-      <button type="button" class="pop-opt" data-mode="off">Выкл всё</button>
+      <button type="button" class="pop-opt active" data-mode="off">Выкл всё</button>
     </div>
     <div class="pop-label">
       <span>Скорость анимации</span>
@@ -806,25 +1098,18 @@
     <div id="skeletonLoader" class="skeleton-wrap" style="display:none;">
       <div class="sk-card"><div class="sk-line w40"></div><div class="sk-line w80"></div><div class="sk-line w60"></div></div>
       <div class="sk-card"><div class="sk-line w40"></div><div class="sk-line w80"></div><div class="sk-line w60"></div></div>
+      <div class="sk-card"><div class="sk-line w40"></div><div class="sk-line w60"></div></div>
     </div>
 
     <!-- ============ TAB 1: БАЗА ЗНАНИЙ ============ -->
     <section id="tab-kb" class="tab-panel">
       <div class="toolbar-card">
-        <div class="chips-scroll">
-          <button type="button" class="chip" data-scroll="sec-theory">Теория (1–30)</button>
-          <button type="button" class="chip" data-scroll="sec-rules">Правила (26)</button>
-          <button type="button" class="chip" data-scroll="grp-basics">Синтаксис и база</button>
-          <button type="button" class="chip" data-scroll="grp-morph">Морфология</button>
-          <button type="button" class="chip" data-scroll="grp-ortho">Орфография</button>
-          <button type="button" class="chip" data-scroll="grp-punct">Пунктуация</button>
-          <button type="button" class="chip" data-scroll="grp-lex">Лексика</button>
-        </div>
+        
 
         <div class="toolbar-row">
           <div class="search-box">
             <span class="search-ico"><svg class="ico ico-sm"><use href="#i-search"/></svg></span>
-            <input type="text" id="kbSearch" placeholder="Поиск по вопросам, терминам, примерам, исключениям..." style="padding-right:38px;" /><button type="button" class="search-clear" id="kbSearchClear" title="Очистить">×</button>
+            <input type="text" id="kbSearch" placeholder="Поиск: звонит, нн, в течение, бсп, падежи..." style="padding-right:38px;" /><button type="button" class="search-clear" id="kbSearchClear" title="Очистить">×</button>
           </div>
           <div class="ms-wrap" style="flex: 1 1 220px;" id="kbFilterMs">
             <button type="button" class="ms-trigger" id="kbFilterTrigger">
@@ -833,12 +1118,20 @@
             </button>
             <div class="ms-menu" id="kbFilterMenu"></div>
           </div>
-          <div class="segmented" id="kbModeSeg">
-            <span class="seg-slider"></span>
-            <button type="button" class="seg-btn active" data-kbmode="brief">Кратко</button>
-            <button type="button" class="seg-btn" data-kbmode="full">Подробно</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-tonal ripple-host" id="kbAutoExpandBtn" aria-pressed="true" title="Автоматически разворачивать карточки при поиске и фильтрах" style="padding:9px 14px; font-size:0.8rem;">Авто: вкл</button>
+            <button type="button" class="btn btn-tonal ripple-host" id="kbExpandAllBtn" style="padding:9px 14px; font-size:0.8rem;">Развернуть всё</button>
+            <button type="button" class="btn btn-outlined ripple-host" id="kbCollapseAllBtn" style="padding:9px 14px; font-size:0.8rem;">Свернуть всё</button>
           </div>
         </div>
+        <div class="search-meta-bar">
+          <span id="kbSearchStats">Показано: все билеты и правила</span>
+        </div>
+      </div>
+
+      <div class="glossary-strip">
+        <span>Клик по подчёркнутым терминам открывает быстрый разбор. Поиск понимает «ё/е», падежи, синонимы и опечатки.</span>
+        <button type="button" class="btn btn-tonal ripple-host" id="openGlossaryBtn" style="padding:7px 13px; font-size:0.78rem;">Словарь терминов (<span id="glossaryCountBadge">0</span>)</button>
       </div>
 
       <div class="section-heading" id="sec-theory">
@@ -917,9 +1210,10 @@
         <div class="stat-card"><div class="stat-label">Точность</div><div class="stat-val" id="stAcc">0%</div></div>
       </div>
 
-      <div class="panel-card" id="testSetupView">
-        <h2 style="font-size:1.15rem; color:var(--on-primary-container); margin-bottom:4px;">Тренажёр и сложный конструктор</h2>
-        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">Задания с ошибками получают повышенный вес и выпадают чаще.</p>
+      <div class="test-layout" id="testSetupView">
+      <div class="panel-card">
+        <h2 style="font-size:1.18rem; color:var(--on-primary-container); margin-bottom:4px;">Тренажёр экзамена и конструктор</h2>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">65 экзаменационных вопросов + 35 конструкторов с полным разбором. Вопросы и варианты ответов перемешиваются.</p>
 
         <div style="display:grid; gap:12px; margin-bottom:16px;">
           <div>
@@ -946,9 +1240,23 @@
         </div>
 
         <div style="display:flex; flex-wrap:wrap; gap:10px;">
-          <button type="button" class="btn btn-primary ripple-host" id="startTestBtn">Начать тренировку</button>
+          <button type="button" class="btn btn-primary ripple-host" id="startTestBtn">Начать тренировку (20 заданий)</button>
+          <button type="button" class="btn btn-tonal ripple-host" id="startExamFullBtn">Полный прогон (30 вопросов)</button>
           <button type="button" class="btn btn-error ripple-host" id="resetStatsBtn">Сбросить статистику</button>
         </div>
+      </div>
+      <aside class="cheatsheet-card">
+        <h3>Быстрый старт по темам</h3>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Нажми на раздел, чтобы сразу потренировать только его. Ошибки сохраняются и повторяются чаще.</p>
+        <div style="display:grid; gap:7px;">
+          <button type="button" class="btn btn-tonal ripple-host" style="justify-content:flex-start;" onclick="document.querySelector('#testCatMenu [data-id=ortho]')?.click(); document.getElementById('startTestBtn').click();">Орфография (20 конструкторов)</button>
+          <button type="button" class="btn btn-tonal ripple-host" style="justify-content:flex-start;" onclick="document.querySelector('#testCatMenu [data-id=punct]')?.click(); document.getElementById('startTestBtn').click();">Пунктуация (15 конструкторов)</button>
+          <button type="button" class="btn btn-outlined ripple-host" style="justify-content:flex-start;" onclick="document.querySelector('#testFmtSeg [data-fmt=mixed]').click(); document.getElementById('startExamFullBtn').click();">Микс: теория + практика (25)</button>
+        </div>
+        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--outline); font-size:0.8rem; color:var(--text-muted);">
+          <strong>В базе сейчас:</strong> 30 билетов · 26 правил · 65 тестовых вопросов · 35 конструкторов.
+        </div>
+      </aside>
       </div>
 
       <div class="panel-card" id="quizActiveView" style="display:none;">
@@ -969,14 +1277,14 @@
           <div style="font-size:0.74rem; color:var(--text-muted);" id="ttCounter">1 / 56</div>
         </div>
         <div class="chips-scroll" id="ttBgChips">
-          <button type="button" class="chip active" data-bg="soap">Мыло</button>
+          <button type="button" class="chip" data-bg="soap">Мыло</button>
           <button type="button" class="chip" data-bg="ball">Шарик</button>
           <button type="button" class="chip" data-bg="sand">Волны</button>
           <button type="button" class="chip" data-bg="bubbles">Пузырьки</button>
           <button type="button" class="chip" data-bg="stars">Звёзды</button>
           <button type="button" class="chip" data-bg="grid">Сетка</button>
           <button type="button" class="chip" data-bg="fireflies">Светлячки</button>
-          <button type="button" class="chip" data-bg="off">Выкл</button>
+          <button type="button" class="chip active" data-bg="off">Выкл</button>
         </div>
       </div>
 
@@ -1001,18 +1309,33 @@
     </div>
     <canvas id="previewFocusCanvas"></canvas>
     <div class="fw-modes" id="fwModes">
-      <button type="button" class="fw-mode-chip active" data-mode="soap">Мыло</button>
+      <button type="button" class="fw-mode-chip" data-mode="soap">Мыло</button>
       <button type="button" class="fw-mode-chip" data-mode="ball">Шарик</button>
       <button type="button" class="fw-mode-chip" data-mode="sand">Волны</button>
       <button type="button" class="fw-mode-chip" data-mode="bubbles">Пузыри</button>
       <button type="button" class="fw-mode-chip" data-mode="stars">Звёзды</button>
       <button type="button" class="fw-mode-chip" data-mode="grid">Сетка</button>
       <button type="button" class="fw-mode-chip" data-mode="fireflies">Огоньки</button>
-      <button type="button" class="fw-mode-chip" data-mode="off">Выкл</button>
+      <button type="button" class="fw-mode-chip active" data-mode="off">Выкл</button>
     </div>
   </aside>
 
   <div class="gap-popover" id="gapPopover"></div>
+
+    <div class="term-modal-backdrop" id="termModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="termModalTitle">
+    <div class="term-modal" id="termModal">
+      <div class="term-modal-head">
+        <div>
+          <span class="term-modal-cat" id="termModalCat">Термин</span>
+          <h3 class="term-modal-title" id="termModalTitle">Название</h3>
+        </div>
+        <button type="button" class="icon-btn" id="termModalClose" title="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="term-modal-body" id="termModalBody"></div>
+    </div>
+  </div>
+
+  <div id="printExportRoot" aria-hidden="true"></div>
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Навигация">
     <div class="nav-pill-slider" id="navPillSlider"></div>
@@ -1020,7 +1343,7 @@
     <button type="button" class="nav-btn" data-tab="table"><span class="n-ico"><svg class="ico ico-lg"><use href="#i-table"/></svg></span><span>Таблицы</span></button>
     <button type="button" class="nav-btn" data-tab="test"><span class="n-ico"><svg class="ico ico-lg"><use href="#i-target"/></svg></span><span>Тест</span></button>
     <button type="button" class="nav-btn" data-tab="tiktok"><span class="n-ico"><svg class="ico ico-lg"><use href="#i-zap"/></svg></span><span>Лента</span></button>
-  </nav>
+    </nav>
 
   <div class="toast" id="toast"></div>
 
@@ -1032,7 +1355,7 @@
       {
         id: 1, cat: "Общие сведения", q: "Русский язык в современном мире. Литературный язык.",
         short: "Один из мировых языков (рабочий язык ООН). Литературный язык — нормированная, обработанная форма национального языка.",
-        script: "Начни с тезиса: русский язык — один из мировых языков, а литературный язык — его высшая нормированная форма. Перечисли признаки нормы и отличия от диалектов/просторечия, приведи живые примеры ударений и форм (звони́т, догово́ры, в течение часа) и заверши разбором типичной ошибки.",
+        script: "Русский язык — один из мировых языков (один из рабочих языков ООН), а литературный язык — его высшая нормированная и обработанная форма. К его 8 нормам относятся: 1) орфоэпические (произношение звуков: тест [тэ], кофе [фэ]), 2) акцентологические (ударение: звони́т, догово́ры, кварта́л, то́рты), 3) лексические (точность смысла и паронимов: надеть куртку, предоставить слово), 4) словообразовательные (верные аффиксы: оплатить проезд, без *подскользнуться), 5) морфологические (формы слов: нет мест, обеих подруг, их вместо «ихний»), 6) синтаксические (связь слов и падежи: согласно приказу), 7) орфографические (в течение часа, вследствие сбоя), 8) пунктуационные (запятые, тире, двоеточие). От диалектов и просторечия литературный язык отличают кодификация в словарях, письменная фиксация и общеобязательность. Типичная ошибка: просторечные формы «ихний», «ло́жит» или «договора́».",
         points: [
           "Признаки литературного языка: кодифицированность норм, письменная фиксация, полифункциональность, стилистическое расслоение, общеобязательность.",
           "Формы существования национального языка: литературный язык, территориальные диалекты, просторечие, социальные и профессиональные жаргоны.",
@@ -1046,7 +1369,7 @@
       {
         id: 2, cat: "Общие сведения", q: "Функции языка. Профессиональная и межкультурная коммуникация.",
         short: "Коммуникативная, когнитивная, аккумулятивная, экспрессивная, метаязыковая и фатическая функции.",
-        script: "Назови ключевые функции языка, поясни разницу между языком и речью, затем покажи, как работают точность терминологии в профессиональной коммуникации и этикет — в межкультурной. В конце разбери частую подмену понятий.",
+        script: "Язык — это система знаков и правил, а речь — её конкретная реализация в общении. Выделяют 6 основных функций языка: 1) коммуникативная (обмен информацией: «Совещание в 15:00»), 2) когнитивная (формирование и фиксация мысли), 3) аккумулятивная (накопление и передача знаний: учебники, ГОСТы, архивы), 4) экспрессивная (выражение эмоций и оценки), 5) фатическая (поддержание контакта: «Добрый день, как дела?»), 6) метаязыковая (описание самого языка: «Слово „кофе“ мужского рода»). В профессиональной коммуникации главное — однозначность терминов и стандарт оформления документов; в межкультурной — соблюдение речевого этикета и учёт культурных норм собеседника. Частая ошибка: путать «язык» и «речь» («плохой язык» вместо «небрежная речь»).",
         points: [
           "Коммуникативная — передача и обмен информацией между людьми.",
           "Когнитивная (познавательная) — формирование, осмысление и фиксация мысли.",
@@ -1061,7 +1384,7 @@
       {
         id: 3, cat: "Общие сведения", q: "Функциональные стили речи.",
         short: "5 стилей: научный, официально-деловой, публицистический, художественный, разговорный.",
-        script: "Перечисли 5 функциональных стилей, для каждого назови цель, лексику и синтаксис, приведи реальный пример фразы и покажи, как выглядит стилистический сбой при смешении стилей.",
+        script: "В русском языке 5 функциональных стилей речи. 1) Научный — цель: доказать и объяснить; признаки: термины, абстрактная лексика, логичность, безличные конструкции («Вследствие редукции гласных...»). 2) Официально-деловой — цель: регулировать отношения; признаки: клише, точность, отсутствие эмоций («Настоящим уведомляем о расторжении договора»). 3) Публицистический — цель: информировать и воздействовать; признаки: оценка, метафоры, риторические вопросы («Пора ли менять правила игры?»). 4) Художественный — цель: создать образ; признаки: тропы и авторский стиль. 5) Разговорный — цель: непринуждённое общение; признаки: диалогичность, эллипсисы («Зайди вечером, глянем»). Частая ошибка: смешение стилей, например разговорные слова в деловом письме.",
         points: [
           "Научный: термины, абстрактная лексика, логичность, безличные и пассивные конструкции (задачи: доказать, объяснить).",
           "Официально-деловой: клише, канцеляризмы по делу, отглагольные существительные, точность, отсутствие эмоций.",
@@ -1076,7 +1399,7 @@
       {
         id: 4, cat: "Общие сведения", q: "Языковая и речевая компетенция. Принципы орфографии.",
         short: "Ведущий принцип — морфологический (фонематический); также действуют фонетический, традиционный и дифференцирующий.",
-        script: "Разведи языковую и речевую компетенцию, сформулируй ведущий морфологический принцип орфографии и подкрепи каждый принцип парой точных примеров. В конце назови главную ошибку при проверке орфограмм.",
+        script: "Языковая компетенция — это знание системы языка и правил; речевая компетенция — умение точно применять их в конкретной ситуации. В основе русской орфографии лежат 4 принципа: 1) морфологический (ведущий) — каждая морфема пишется одинаково независимо от произношения и проверяется сильной позицией (вода́ — во́ды, дуб — дубы); 2) фонетический — пишем так, как слышим (приставки на -з/-с: бесшумный, ро́зыск); 3) традиционный (исторический) — написание закреплено традицией и словарём (жи/ши, собака, тетрадь); 4) дифференцирующий — различение омофонов на письме («ожог руки» сущ. — «ожёг руку» глаг., «компания» — «кампания»). Частая ошибка: писать морфологические орфограммы «на слух» («вада»).",
         points: [
           "Морфологический: единое написание морфемы независимо от редукции и оглушения (проверка сильной позицией).",
           "Фонетический: написание отражает реальное звучание (приставки на -з/-с, роз-/рас-).",
@@ -1091,7 +1414,7 @@
       {
         id: 5, cat: "Общие сведения", q: "Происхождение русского языка. Заимствованные слова.",
         short: "Восточнославянская ветвь индоевропейской семьи. Заимствования усваиваются фонетически, морфологически и графически.",
-        script: "Укажи генетическое родство русского языка, назови признаки заимствований (фонетические, морфологические, словообразовательные), приведи примеры калек и интернационализмов и разбери частые ошибки в написании и роде.",
+        script: "Русский язык относится к восточнославянской группе славянской ветви индоевропейской семьи; ближайшие родственные языки — белорусский и украинский. Признаки заимствованных слов: начальные «а» или «э» (армия, экран), буква «ф» (факт, форум), зияние гласных в корне (поэт, вуаль), несклоняемость (метро, жюри, пальто). Также есть старославянизмы с неполногласием -ра-/-ла-/-ре-/-ле- (град — город, врата — ворота) и кальки — поморфемный перевод (небоскрёб, полуфабрикат). Частые ошибки: лишнее удвоение согласных («галлерея», «аллюминий» вместо «галерея», «алюминий») и неверный род несклоняемых слов («вкусное кофе» вместо «вкусный кофе»).",
         points: [
           "Ближайшие родственные языки: белорусский и украинский (восточнославянская группа).",
           "Признаки заимствований: начальные А/Э, буква Ф, зияние гласных в корне, несклоняемость (метро, жюри, пальто).",
@@ -1105,7 +1428,7 @@
       {
         id: 6, cat: "Общие сведения", q: "Язык как система знаков. Уровни языковой системы.",
         short: "Фонетический, морфемный, лексический, морфологический и синтаксический уровни.",
-        script: "Объясни знаковую природу языка (означающее и означаемое), перечисли уровни от меньшего к большему и проведи одно слово по всем уровням. В конце отметь частую путаницу между разборами.",
+        script: "Язык — это знаковая система, где у знака есть означающее (звуковая/буквенная оболочка) и означаемое (смысл). Система состоит из 5 уровней от меньшего к большему: 1) фонетический — звуки и фонемы (смыслоразличительная функция); 2) морфемный — приставка, корень, суффикс, окончание, постфикс; 3) лексический — слова и фразеологизмы; 4) морфологический — части речи и их категории; 5) синтаксический — словосочетания и предложения. Пример со словом «переход»: звуки [п'ир'ихот] → морфемы пере- + ход → существительное м.р., 2 скл. → словосочетание «краткий переход». Частая ошибка: путать морфемный разбор (состав слова) и словообразовательный (от чего слово образовано).",
         points: [
           "Фонетический/фонологический: звуки и фонемы (смыслоразличительная функция).",
           "Морфемный: корень, приставка, суффикс, окончание, постфикс.",
@@ -1119,7 +1442,7 @@
       {
         id: 7, cat: "Фонетика и орфоэпия", q: "Фонетика и орфоэпия. Нормы произношения и ударение.",
         short: "Русское ударение силовое, разноместное и подвижное; в слабых позициях идут редукция гласных и ассимиляция согласных.",
-        script: "Охарактеризуй свойства русского ударения, объясни редукцию и ассимиляцию (с исключением для сонорных), приведи контрольный список слов из орфоэпического минимума и назови типичные ошибки.",
+        script: "Русское ударение силовое (выделяется громкостью и длительностью), разноместное (может падать на любой слог) и подвижное (смещается при изменении слова: рука́ — ру́ки, стол — стола́). В безударных слогах происходит редукция — ослабление гласных (в 1-м предударном «о» и «а» звучат близко к [а]: вода́ → [вада́]). У согласных идёт ассимиляция: оглушение на конце слова и перед глухими (дуб → [дуп]), озвончение перед звонкими, кроме сонорных В, Л, М, Н, Р, Й. В заимствованиях перед «е» часто сохраняется твёрдость (тест, кофе, декан). Нормы: звони́т, включи́т, облегчи́ть, догово́ры, то́рты, ба́нты, кварта́л, краси́вее, свёкла, жалюзи́.",
         points: [
           "Редукция: ослабление безударных гласных (о/а в 1-м предударном слоге сближаются в звучании).",
           "Ассимиляция: оглушение на конце и перед глухими; озвончение перед звонкими (кроме В, Л, М, Н, Р, Й).",
@@ -1133,7 +1456,7 @@
       {
         id: 8, cat: "Фонетика и морфемика", q: "Морфема как единица языка. Способы словообразования.",
         short: "Морфемы: корень, приставка, суффикс, окончание, постфикс. Способы: морфологические и неморфологические.",
-        script: "Назови значимые и формообразующие морфемы, разбери основные способы словообразования с примерами и покажи, как находить производящую основу без ошибки.",
+        script: "Морфема — минимальная значимая часть слова (приставка, корень, суффикс, окончание, постфикс). Формообразующие суффиксы (-л-, -ть/-ти, -ее, -ши) и окончания в основу слова не входят. Способы словообразования делятся на морфологические — приставочный (выход ← ход), суффиксальный (учитель ← учить), приставочно-суффиксальный (подоконник ← окно), бессуфиксный (синь ← синий), сложение (лесостепь, вуз) — и неморфологические: переход в другую часть речи (субстантивация: столовая, дежурный), лексико-семантический и лексико-синтаксический. Частая ошибка: определять способ «прямо от корня», пропуская ближайшее производящее слово.",
         points: [
           "Морфологические: приставочный, суффиксальный, приставочно-суффиксальный, бессуфиксный, сложение (основ, слов, аббревиация).",
           "Неморфологические: морфолого-синтаксический (переход частей речи: столовая, дежурный), лексико-семантический, лексико-синтаксический.",
@@ -1147,7 +1470,7 @@
       {
         id: 9, cat: "Морфология", q: "Части речи: знаменательные и служебные.",
         short: "Самостоятельные (6): сущ., прил., числ., мест., глагол, наречие. Служебные (3): предлог, союз, частица. Междометие — особо.",
-        script: "Разграничь самостоятельные и служебные части речи по трём критериям (значение, морфология, синтаксис), объясни статус причастия/деепричастия и междометий и дай пример омонимии.",
+        script: "Части речи делятся на самостоятельные (6): существительное, прилагательное, числительное, местоимение, глагол, наречие — они имеют лексическое значение, морфологические признаки и бывают членами предложения. Служебные (3): предлог, союз, частица — выражают отношения и оттенки смысла, не изменяются и не бывают членами предложения. Междометие («ой», «увы») стоит особо. Причастие и деепричастие — особые формы глагола. Многие слова являются функциональными омонимами: «вследствие поломки» (предлог) — «в следствии по делу» (сущ. с предлогом); «чтобы успеть» (союз) — «что бы выбрать?» (местоимение + частица).",
         points: [
           "Самостоятельные называют предметы, признаки, действия, количества и выступают членами предложения.",
           "Служебные выражают отношения и оттенки смысла, не изменяются и не бывают членами предложения.",
@@ -1161,7 +1484,7 @@
       {
         id: 10, cat: "Морфология", q: "Имя существительное: грамматические категории и орфография.",
         short: "Род, число, падеж, 3 склонения + разносклоняемые и несклоняемые. В П.п. у слов на -ия, -ий, -ие пишется -И.",
-        script: "Перечисли категории существительного, назови разносклоняемые и несклоняемые группы, сформулируй правила окончаний и «пол-» с примерами и отметь частые падежные ошибки.",
+        script: "Существительное имеет категории рода, числа, падежа и 3 склонения (1 скл.: ж.р./м.р. на -а/-я; 2 скл.: м.р. с нулевым и ср.р. на -о/-е; 3 скл.: ж.р. на -ь). Отдельно идут разносклоняемые (10 слов на -мя + «путь») и несклоняемые (метро, жюри, такси). В предложном падеже у слов на -ия, -ий, -ие всегда пишется окончание -И (в санаториИ, к станциИ, в зданиИ). В Р.п. мн.ч.: нет мест, пара носков, чулок, апельсинов, мандаринов. «Пол-» пишется через дефис перед гласной, Л и прописной (пол-яблока, пол-лимона, пол-Москвы), в остальных случаях слитно (полчаса). Род несклоняемых географических названий определяем по родовому слову (солнечный Тбилиси — город, полноводная Миссисипи — река).",
         points: [
           "3 склонения + разносклоняемые (10 слов на -мя + «путь») + несклоняемые (метро, жюри, такси).",
           "Окончания: в Р.п. мн.ч. у многих слов нулевое (сапог, носков/носок, апельсинов, мандаринов).",
@@ -1175,7 +1498,7 @@
       {
         id: 11, cat: "Морфология", q: "Имя прилагательное: разряды, степени сравнения, Н/НН.",
         short: "Качественные, относительные, притяжательные. Окончание проверяется вопросом от определяемого слова.",
-        script: "Дай три разряда прилагательных с тестами на переход в качественное значение, объясни степени сравнения и Н/НН, приведи примеры и укажи частые плеоназмы.",
+        script: "Прилагательные делятся на 3 разряда: качественные (есть степени сравнения, краткая форма и антонимы: добрый), относительные (материал, место, время: деревянный, городской) и притяжательные (чей?: лисий, мамин). Относительные могут переходить в качественные («золотые руки»). В суффиксах прилагательных: -ан-/-ян-/-ин- пишем Н (кожаный, глиняный), исключения — стеклянный, оловянный, деревянный (НН); в -онн-/-енн- пишем НН (революционный, утренний), исключение — ветреный (но безветренный). Простая сравнительная степень (-ее/-е/-ше) не изменяется по родам, числам и падежам. Нельзя смешивать простую и составную степени («более лучше» — ошибка).",
         points: [
           "Качественные (степени сравнения, краткая форма, антонимы), относительные (материал, место, время), притяжательные (чей?).",
           "Суффиксы -ан-/-ян-/-ин- → Н (искл.: стеклянный, оловянный, деревянный); -онн-/-енн- → НН (искл.: ветреный, но безветренный).",
@@ -1189,7 +1512,7 @@
       {
         id: 12, cat: "Морфология", q: "Имя числительное: разряды, склонение, правописание.",
         short: "Количественные (целые, дробные, собирательные) и порядковые. Ь: в 5–20, 30 — на конце; в 50–80, 500–900 — в середине. Склонение: 40/90/100 (2 формы), сложные (обе части), составные колич. (каждое слово), порядк. (последнее).",
-        script: "Начинай с определения: числительное — часть речи, обозначающая количество, порядок или дробь (не путай с «двойка», «удвоить», «сотня»). Разбей на 2 разряда: количественные (целые, дробные, собирательные — как определить по вопросу и структуре) и порядковые (какой/который). Затем дай склонение: 40/90/100, сложные (обе части), составные количественные (каждое слово) и составные порядковые (только последнее слово). Закрой правописанием: Ь, слитно/раздельно/дефис, Н/НН (одиннадцать, миллион) и сочетаемость (нельзя «двое девушек», «оба/обе»).",
+        script: "Числительное обозначает количество или порядок при счёте (не путать с «двойка», «удвоить», «сотня»). Разряды: количественные (целые: 5, 20; дробные: 2/5, 0,75; собирательные: двое–десятеро, оба/обе) и порядковые (какой? который?). Склонение: 40, 90, 100 имеют только две формы (сорок/сорока, девяносто/девяноста, сто/ста); в сложных (50–80, 200–900) склоняются обе части (шестисот, двумястами); в составных количественных — каждое слово; в составных порядковых — только последнее слово (в две тысячи двадцать шестом году). Мягкий знак: в 5–20 и 30 — на конце, в 50–80 и 500–900 — в середине. Собирательные не сочетаются с ж.р. (нельзя «двое девушек»); «оба» — м.р./ср.р., «обе» — ж.р.",
         points: [
           "Разряды: количественные (целые: 5, 20; дробные: 2/5, 0,75; собирательные: двое–десятеро, оба/обе) и порядковые (который? какой?).",
           "Склонение: 40/90/100 — 2 формы; 50–80, 200–900 — обе части (шестисот, двумястами); составные колич. — каждое слово; составные порядк. — только последнее слово.",
@@ -1204,7 +1527,7 @@
       {
         id: 13, cat: "Морфология", q: "Местоимение: разряды, орфография с НЕ/НИ и дефис.",
         short: "9 разрядов. Кое-, -то, -либо, -нибудь пишутся через дефис; предлог ставится между приставкой и местоимением.",
-        script: "Перечисли разряды местоимений, объясни правила дефиса и раздельного написания с предлогом, покажи разницу между НЕ и НИ под ударением/без ударения и приведи примеры.",
+        script: "Местоимение включает 9 разрядов: 1) личные (я, ты, он, мы, вы, они), 2) возвратное (себя), 3) притяжательные (мой, твой, свой, наш, ваш, их), 4) указательные (этот, тот, такой, таков, столько), 5) определительные (весь, всякий, каждый, сам, самый, любой, иной, другой), 6) вопросительные (кто? что? какой? чей? сколько?), 7) относительные (те же, но связывают части СПП), 8) отрицательные (никто, ничто, некого, нечего, никакой), 9) неопределённые (некто, нечто, кое-кто, кто-то, какой-нибудь). Приставка «кое-» и суффиксы «-то, -либо, -нибудь» пишутся через дефис (кто-нибудь, кое-что), но если между приставкой и местоимением появляется предлог — пишем раздельно в 3 слова (кое у кого, не с кем, ни у кого). В отрицательных местоимениях под ударением пишем НЕ (не́кого), без ударения — НИ (никого́).",
         points: [
           "Разряды: личные, возвратное, притяжательные, указательные, определительные, вопросительные, относительные, отрицательные, неопределённые.",
           "В отрицательных местоимениях под ударением — НЕ, без ударения — НИ.",
@@ -1218,7 +1541,7 @@
       {
         id: 14, cat: "Морфология", q: "Глагол: спряжение, вид, наклонение, суффиксы.",
         short: "Спряжение определяется по инфинитиву (кроме ударных личных окончаний). Чередование -ова-/-ева- с -ую-/-юю-.",
-        script: "Объясни алгоритм определения спряжения (с отбрасыванием «вы-» и списком исключений), назови вид и наклонения, дай правило -ова-/-ева- vs -ыва-/-ива- и разбери частые ошибки.",
+        script: "Алгоритм определения спряжения: 1) Если личное окончание глагола ударное — спряжение определяем прямо по нему: -ешь/-ет/-ем/-ете/-ут/-ют → I спр. (несёшь, поют); -ишь/-ит/-им/-ите/-ат/-ят → II спр. (спишь, горят). Если есть приставка «вы-», её сначала отбрасываем (вы́спится → спит → II спр.). 2) Если окончание безударное — ставим глагол в инфинитив (что делать? / что сделать?). Ко II спряжению относятся все на -ить (кроме «брить, стелить» — это I спр.) плюс 11 исключений: 7 на -еть (смотреть, видеть, ненавидеть, зависеть, вертеть, обидеть, терпеть) и 4 на -ать (гнать, держать, дышать, слышать). Все остальные глаголы (на -ать, -еть, -оть, -уть, -ыть, -ять) — I спр. (бороться → борется, клеить → клеит). Суффиксы -ова-/-ева- проверяем формой 1-го лица ед.ч.: если оканчивается на -ую/-юю — пишем -ова-/-ева- (советовать → советую); если суффикс сохраняется — пишем -ыва-/-ива- (расспрашивать → расспрашиваю). Вид бывает совершенный (что сделать?) и несовершенный (что делать?); наклонения — изъявительное, повелительное и условное.",
         points: [
           "II спр.: все на -ить (кроме брить, стелить) + 7 на -еть (смотреть, видеть, ненавидеть, зависеть, вертеть, обидеть, терпеть) + 4 на -ать (гнать, держать, дышать, слышать).",
           "Окончания: I — -ешь, -ет, -ем, -ете, -ут/-ют; II — -ишь, -ит, -им, -ите, -ат/-ят.",
@@ -1232,7 +1555,7 @@
       {
         id: 15, cat: "Морфология", q: "Причастие: образование, Н/НН, причастный оборот.",
         short: "Особая форма глагола с признаками прилагательного. Оборот обособляется, если стоит ПОСЛЕ определяемого слова.",
-        script: "Покажи образование действительных и страдательных причастий, сформулируй условия НН и одиночного Н в кратких формах, объясни пунктуацию причастного оборота и приведи примеры.",
+        script: "Причастие — особая форма глагола с признаками прилагательного (отвечает на вопрос какой? и изменяется по родам, числам и падежам). Бывают действительные (сам выполняет действие: читающий, прочитавший) и страдательные (действие направлено на предмет: читаемый, прочитанный). В полных страдательных причастиях пишется НН, если есть: 1) приставка (кроме не-), 2) зависимое слово, 3) суффикс -ова-/-ева- или 4) совершенный вид. В кратких страдательных причастиях всегда одно Н («задача решена», «статья проверена»). Причастный оборот обособляется запятыми, если стоит ПОСЛЕ определяемого слова («Статья, написанная автором, готова»); до него — не обособляется, кроме случаев при личном местоимении или со значением причины/уступки.",
         points: [
           "НН в полных страдательных причастиях: приставка (кроме не-), зависимое слово, -ова-/-ева-, совершенный вид.",
           "В кратких страдательных причастиях всегда одно Н.",
@@ -1246,7 +1569,7 @@
       {
         id: 16, cat: "Морфология", q: "Деепричастие: вид, оборот, исключения.",
         short: "Неизменяемая форма глагола, обозначающая добавочное действие. Выделяется запятыми независимо от позиции.",
-        script: "Назови суффиксы видов деепричастий, укажи правила обособления и исключения-фразеологизмы, затем обязательно разбери синтаксическую ошибку разных субъектов действия.",
+        script: "Деепричастие — неизменяемая форма глагола, обозначающая добавочное действие. Несовершенный вид (что делая?) образуется с помощью суффиксов -а/-я (читая, решая); совершенный вид (что сделав?) — -в, -вши, -ши (прочитав, истёкши). Деепричастный оборот и одиночное деепричастие выделяются запятыми в любой позиции (в начале, середине и конце предложения). Не обособляются фразеологизмы (работать спустя рукава, бежать сломя голову, не покладая рук) и одиночные деепричастия, перешедшие в наречия (стоя, молча, не глядя). Главная синтаксическая ошибка: разные субъекты действия («Подъезжая к станции, у меня слетела шляпа» — шляпа не может подъезжать).",
         points: [
           "Несовершенный вид (что делая?): -а/-я; совершенный вид (что сделав?): -в, -вши, -ши.",
           "Обособляется в любой позиции (в начале, середине, конце).",
@@ -1260,7 +1583,7 @@
       {
         id: 17, cat: "Морфология", q: "Наречие: разряды, суффиксы, дефис, НЕ/НИ, Н/НН.",
         short: "Неизменяемая часть речи. С ИЗ-/ДО-/С- на конце -А; с В-/НА-/ЗА- — -О. ПО- + -ому/-ему/-и — через дефис.",
-        script: "Дай правило «окна» для суффиксов -а/-о, перечисли случаи дефиса и Н/НН в наречиях, назови Ь после шипящих с исключениями и приведи контрольные примеры.",
+        script: "Наречие — неизменяемая часть речи, обозначающая признак действия или признака. Суффиксы -а/-о на конце проверяем правилом «окна»: приставки из-/до-/с- дают -А (из окна → издалека, досыта, справа), приставки в-/на-/за- дают -О (в окно → влево, насухо, заново). Через дефис пишутся наречия с приставкой по- и суффиксами -ому/-ему/-и (по-новому, по-русски), с в-/во- и -ых/-их (во-первых), с кое-/-то/-либо/-нибудь и повторы (еле-еле). Мягкий знак после шипящих пишется всегда (вскачь, наотмашь), кроме трёх исключений: уж, замуж, невтерпёж. Количество Н в наречии на -о/-е совпадает со словом, от которого оно образовано (уверенный → уверенно, путаный → путано).",
         points: [
           "Правило «окна»: из окна (-а), в окно (-о) для приставок из-/до-/с- и в-/на-/за-.",
           "Дефис: по- + -ому/-ему/-и (по-новому, по-русски), в-/во- + -ых/-их (во-первых), кое-/-то/-либо/-нибудь, повторы (еле-еле).",
@@ -1274,7 +1597,7 @@
       {
         id: 18, cat: "Морфология", q: "Служебные части речи: производные предлоги и союзы.",
         short: "Различаем по контексту и возможности замены/изъятия частиц «бы», «же».",
-        script: "Дай тесты на слитное и раздельное написание производных предлогов и омонимичных союзов, приведи пары для сравнения и покажи частую ошибку с «в течение» и «вследствие».",
+        script: "Производные предлоги и союзы различаем по контексту и смыслу. Слитно пишутся: вследствие (=из-за), наподобие (=вроде), несмотря на (=вопреки), чтобы (=для того чтобы), тоже/также (=и), зато (=но). Раздельно пишутся: в течение, в продолжение, в заключение (всегда с -Е на конце), а также сочетания «то же (самое)», «так же (как)», «за то (дерево)», «что бы (сделать)». Тест: если частицу «бы» или «же» можно опустить или переставить в другое место без потери смысла — пишем раздельно. И различаем омонимы: «вследствие непогоды» (предлог) — «в следствии по делу» (существительное).",
         points: [
           "Слитно: вследствие (=из-за), наподобие (=вроде), чтобы (=для того чтобы), тоже/также (=и), зато (=но).",
           "Раздельно: в течение, в продолжение, в заключение (всегда -Е на конце), то же (самое), так же (как).",
@@ -1288,7 +1611,7 @@
       {
         id: 19, cat: "Морфология", q: "Частица. Правописание НЕ и НИ.",
         short: "НЕ выражает отрицание, НИ — усиление отрицания или обобщение в придаточных с относительными словами.",
-        script: "Сравни функции НЕ и НИ, сформулируй условия раздельного написания с существительными/прилагательными/наречиями, разбери устойчивые пары и приведи примеры.",
+        script: "Частица НЕ выражает отрицание, а НИ усиливает отрицание или служит для обобщения. С глаголами, деепричастиями и краткими причастиями НЕ всегда пишется раздельно (не был, не зная, не решена), кроме слов, которые без НЕ не употребляются (ненавидеть, негодуя). С существительными, прилагательными и наречиями на -о/-е НЕ пишется слитно, если слово можно заменить синонимом без НЕ (невысокий = низкий); раздельно — при противопоставлении с союзом «а» («не высокий, а низкий») или при словах «вовсе не, далеко не, ничуть не, отнюдь не». Устойчивые пары: «не один» (=много) — «ни один» (=никто); «не раз» (=часто) — «ни разу» (=никогда).",
         points: [
           "С глаголами, деепричастиями и краткими причастиями — раздельно (кроме слов без НЕ не употребляемых).",
           "С именными частями речи — слитно, если нет противопоставления с «а» и слов «вовсе не, далеко не, ничуть не, отнюдь не».",
@@ -1302,7 +1625,7 @@
       {
         id: 20, cat: "Синтаксис и пунктуация", q: "Словосочетание и предложение. Виды подчинительной связи.",
         short: "Согласование, управление, примыкание. Грамматическая основа словосочетанием не является.",
-        script: "Дай определение словосочетания, перечисли то, что в него не входит, опиши три вида подчинительной связи и покажи преобразование связи на примере.",
+        script: "Словосочетание — это соединение двух или более самостоятельных слов по смыслу и грамматически. В словосочетание НЕ входят: грамматическая основа («студент пишет»), однородные члены («и стол, и стул»), существительное с предлогом («в лесу»), составные формы будущего времени («буду читать»). Есть 3 вида подчинительной связи: 1) согласование — зависимое слово повторяет род, число и падеж главного («новый проект»); 2) управление — главное слово требует определённого падежа («управлять проектом», «читать книгу»); 3) примыкание — зависимое слово неизменяемо: наречие, инфинитив, деепричастие, сравнительная степень или притяжательное местоимение его/её/их («быстро решить», «его книга»).",
         points: [
           "Согласование: зависимое слово совпадает с главным в роде, числе, падеже (новый проект).",
           "Управление: главное слово требует конкретного падежа (управлять проектом).",
@@ -1316,7 +1639,7 @@
       {
         id: 21, cat: "Синтаксис и пунктуация", q: "Простое предложение: классификация.",
         short: "По цели высказывания, интонации, наличию главных членов, распространённости, полноте и осложнённости.",
-        script: "Разбери простое предложение по всем классификационным признакам, поясни разницу между односоставным и неполным предложением и приведи пример полного разбора.",
+        script: "Простое предложение имеет одну грамматическую основу и характеризуется по 6 признакам: 1) по цели высказывания — повествовательное, вопросительное, побудительное; 2) по интонации — восклицательное / невосклицательное; 3) по наличию главных членов — двусоставное (есть и подлежащее, и сказуемое) / односоставное (один главный член); 4) по распространённости — распространённое (есть второстепенные члены) / нераспространённое (только основа); 5) по полноте — полное / неполное (член пропущен, но восстанавливается из контекста: «— Готово? — Да.»); 6) по осложнённости — осложнённое (однородные, обороты, вводные, обращения) / неосложнённое.",
         points: [
           "Цель высказывания: повествовательное, вопросительное, побудительное; интонация: восклицательное / невосклицательное.",
           "Состав: двусоставное / односоставное; распространённость: распространённое / нераспространённое.",
@@ -1330,7 +1653,7 @@
       {
         id: 22, cat: "Синтаксис и пунктуация", q: "Односоставные предложения и их виды.",
         short: "Назывные и глагольные: определённо-личные, неопределённо-личные, обобщённо-личные, безличные.",
-        script: "Перечисли типы односоставных предложений, дай маркеры форм глагола/категории состояния для каждого и покажи, как отличить обобщённо-личное от неопределённо-личного.",
+        script: "Односоставные предложения имеют только один главный член. Выделяют 5 видов: 1) назывное — главный член подлежащее («Тишина. Зима.»); 2) определённо-личное — глагол в 1-м или 2-м лице ед./мн.ч., можно подставить я/мы/ты/вы («Иду домой. Пишите чётко.»); 3) неопределённо-личное — глагол в 3-м лице мн.ч. или прош. времени мн.ч., деятель не важен («Постучали в дверь.»); 4) обобщённо-личное — действие относится к любому человеку, обычно пословицы («Тише едешь — дальше будешь.»); 5) безличное — нет и не может быть подлежащего («Смеркалось. Мне холодно. Нет времени.»).",
         points: [
           "Назывные: главный член — подлежащее (Тишина. Зима.).",
           "Определённо-личные: 1–2 лицо ед./мн.ч. (Иду домой. Пишите чётко.).",
@@ -1345,7 +1668,7 @@
       {
         id: 23, cat: "Синтаксис и пунктуация", q: "Главные и второстепенные члены. Тире между подлежащим и сказуемым.",
         short: "Тире ставится при нулевой связке между И.п. сущ./инфинитивами, а также перед «это, вот, значит».",
-        script: "Назови виды сказуемых (ПГС, СГС, СИС), перечисли случаи постановки и запрета тире между подлежащим и сказуемым и дай контрольные примеры.",
+        script: "Сказуемое бывает 3 видов: простое глагольное (ПГС: «Он пишет»), составное глагольное (СГС: вспомогательный глагол + инфинитив: «Он начал писать»), составное именное (СИС: связка + именная часть: «Задача сложна»). Тире между подлежащим и сказуемым ставится при нулевой связке, если оба члена выражены существительными в И.п. («Чтение — лучший отдых»), инфинитивами («Жить — родине служить»), числительными («Дважды два — четыре»), а также перед словами «это, вот, значит». Тире НЕ ставится при отрицании «не» («Ошибка не приговор»), при сравнительных союзах «как, словно, будто» («Он как скала») и при личном местоимении без логического подчёркивания.",
         points: [
           "Тире ставится: сущ. И.п. — сущ. И.п.; инф. — инф.; числ. — числ.; перед «это, вот, значит».",
           "Тире НЕ ставится: при отрицании «не», сравнительных союзах «как, словно, будто», вводных словах между главными членами.",
@@ -1359,7 +1682,7 @@
       {
         id: 24, cat: "Синтаксис и пунктуация", q: "Осложнённое предложение: однородные и уточняющие члены.",
         short: "Однородные члены соединяются сочинительной связью; уточняющие сужают объём понятия.",
-        script: "Покажи схемы знаков при обобщающем слове (до, после, в разрыве), объясни одиночные и повторяющиеся союзы и приведи пример уточняющего обстоятельства.",
+        script: "Однородные члены отвечают на один вопрос и относятся к одному слову. При одиночных союзах «и, да(=и), или, либо» запятая не ставится; при повторяющихся — ставится перед каждым вторым и последующим. Схемы с обобщающим словом (О): после него — двоеточие (О: а, б, в.); перед ним — тире (А, б, в — О.); если после однородных предложение продолжается — ставим и двоеточие, и тире (О: а, б, в — продолжение). Уточняющие члены сужают смысл предыдущего слова («Внизу, у воды, стоял катер») и выделяются запятыми. Неоднородные определения («большой каменный дом») характеризуют предмет с разных сторон и запятой не разделяются.",
         points: [
           "Схемы с обобщающим словом: О: а, б, в. / А, б, в — О. / О: а, б, в — продолжение.",
           "Одиночные «и, да(=и), или, либо» между однородными запятой не разделяются; повторяющиеся — разделяются.",
@@ -1373,7 +1696,7 @@
       {
         id: 25, cat: "Синтаксис и пунктуация", q: "Обособление определений.",
         short: "Обособляются постпозитивные причастные обороты, определения при личных местоимениях и с обстоятельственным оттенком.",
-        script: "Перечисли три главных условия обособления согласованных определений, расскажи про приложения и приведи примеры с личным местоимением и причиной.",
+        script: "Согласованные определения (в т.ч. причастные обороты) обособляются запятыми в 3 главных случаях: 1) если стоят ПОСЛЕ определяемого существительного («Статья, написанная автором, готова»); 2) если относятся к личному местоимению я/ты/он/она/мы/вы/они — в любой позиции («Утомлённый дорогой, он уснул»); 3) если стоят ДО определяемого слова, но имеют добавочный оттенок причины или уступки («Встревоженный известием, инженер проверил узел»). Приложения (определения-существительные) обособляются при личных местоимениях, после имени собственного и в поясняющей позиции, но не внутри устойчивых названий («река Волга»).",
         points: [
           "После определяемого существительного распространённое определение обособляется.",
           "При личном местоимении (я, ты, он, мы, вы, они) определение обособляется в любой позиции.",
@@ -1387,7 +1710,7 @@
       {
         id: 26, cat: "Синтаксис и пунктуация", q: "Обособление обстоятельств.",
         short: "Обособляются деепричастные обороты, одиночные деепричастия и обороты с предлогом «несмотря на».",
-        script: "Сформулируй правила обособления деепричастий и предложных оборотов с «несмотря на», назови исключения и приведи пример однородных оборотов.",
+        script: "Обостоятельства, выраженные деепричастным оборотом или одиночным деепричастием, выделяются запятыми в любой позиции предложения («Проверив расчёт, инженер закрыл файл»). Также обычно обособляются обороты с производными предлогами «несмотря на» и «невзирая на» («Несмотря на туман, колонна шла ровно»). НЕ обособляются фразеологизмы («сломя голову», «спустя рукава», «не покладая рук») и одиночные деепричастия, перешедшие в наречия («стоя», «молча», «не глядя»). Два однородных деепричастных оборота, соединённых одиночным союзом «и», запятой между собой не разделяются.",
         points: [
           "Деепричастный оборот и одиночное деепричастие выделяются запятыми в любой позиции.",
           "Обороты с «несмотря на», «невзирая на» обычно обособляются.",
@@ -1401,7 +1724,7 @@
       {
         id: 27, cat: "Синтаксис и пунктуация", q: "Сложное предложение: отличие от простого, виды.",
         short: "Содержит две и более грамматические основы. Делится на союзные (ССП, СПП) и бессоюзные (БСП).",
-        script: "Покажи, как отличить сложное предложение от простого с однородными сказуемыми, назови три типа сложных и приведи исключение для запятой в ССП.",
+        script: "Сложное предложение содержит две и более грамматические основы (не путать с простым предложением с однородными сказуемыми, где основа одна: «Техник осмотрел узел и записал вывод»). Выделяют 3 типа: 1) ССП (сложносочинённое) — равноправные части с сочинительными союзами «и, а, но, или, однако, зато»; 2) СПП (сложноподчинённое) — главная и придаточная части с подчинительными союзами/союзными словами «что, когда, если, потому что, который»; 3) БСП (бессоюзное) — части связаны интонацией и смыслом без союзов. В ССП запятая перед одиночным «и» не ставится, если есть общий второстепенный член («Утром взошло солнце и рассеялся туман»).",
         points: [
           "ССП: равноправные основы и сочинительные союзы (и, а, но, или, однако, зато).",
           "СПП: главная и придаточная части с подчинительными союзами/союзными словами.",
@@ -1415,7 +1738,7 @@
       {
         id: 28, cat: "Синтаксис и пунктуация", q: "ССП, СПП и БСП: пунктуация и стилистика.",
         short: "ССП — равноправие; СПП — подчинение; БСП — интонация и смысловые отношения (,, ;, :, —).",
-        script: "Объясни выбор знаков в БСП (двоеточие, тире, точка с запятой), правило стыка союзов в СПП и однородное подчинение придаточных.",
+        script: "В ССП и СПП части обычно разделяются запятой. На стыке двух подчинительных союзов (например, «что, если») запятая ставится, если дальше НЕТ второй части союза «то / так / но» («Он сказал, что, если успеет, придёт»), и НЕ ставится, если она есть («Он сказал, что если успеет, то придёт»). В БСП двоеточие ставится при значении причины (можно подставить «потому что»), пояснения («а именно») или дополнения («что»); тире — при следствии («так что»), противопоставлении («а/но»), быстрой смене событий или условии/времени («если/когда»); точка с запятой — если части сильно распространены и уже содержат запятые.",
         points: [
           "В БСП двоеточие: причина (потому что), пояснение (а именно), дополнение (что).",
           "В БСП тире: следствие (так что), противопоставление, быстрая смена событий, условие/время.",
@@ -1429,7 +1752,7 @@
       {
         id: 29, cat: "Синтаксис и пунктуация", q: "Вводные и вставные конструкции, обращения и междометия.",
         short: "Вводные слова и обращения не являются членами предложения. Вставные конструкции выделяются скобками или тире.",
-        script: "Назови группы вводных слов, перечисли слова-ловушки (не вводные), объясни разницу между вводными и вставными конструкциями и приведи примеры.",
+        script: "Вводные слова не являются членами предложения и всегда выделяются запятыми; они выражают уверенность (конечно, безусловно), сомнение (возможно, вероятно), источник сообщения (по-моему, по словам), порядок мыслей (во-первых, наконец), эмоции (к счастью). Ловушки (НЕ вводные — запятые не ставим!): вдруг, будто, как будто, словно, якобы, почти, ведь, даже, именно, едва ли. «Однако» в начале предложения (=но) — союз без запятой; в середине — часто вводное слово. Вставные конструкции содержат попутные замечания и выделяются скобками или тире. Обращения всегда выделяются запятыми; личные местоимения «ты/вы» обращениями не являются.",
         points: [
           "Вводные выражают уверенность, сомнение, источник сообщения, порядок мыслей, эмоции.",
           "Не вводные: вдруг, будто, как будто, словно, якобы, почти, ведь, даже, именно, едва ли.",
@@ -1443,7 +1766,7 @@
       {
         id: 30, cat: "Синтаксис и пунктуация", q: "Способы передачи чужой речи. Прямая и косвенная речь.",
         short: "Прямая речь передаёт высказывание дословно; косвенная — в форме СПП без кавычек.",
-        script: "Сравни прямую и косвенную речь, покажи схемы оформления знаков препинания и объясни замену местоимений и лиц глаголов при перестройке.",
+        script: "Прямая речь передаёт чужое высказывание дословно в кавычках. Основные схемы: А: «П». / «П», — а. / «П?» — а. / «П, — а, — п». Косвенная речь — это пересказ в форме СПП без кавычек; при перестройке меняются личные и притяжательные местоимения и лица глаголов («Он сказал: „Я проверю“.» → «Он сказал, что проверит.»). Косвенный вопрос оформляется без вопросительного знака и без кавычек. При цитировании внутри предложения в кавычках сохраняется строчная буква, а пропуски обозначаются многоточием.",
         points: [
           "Схемы прямой речи: А: «П». / «П», — а. / «П?» — а. / «П, — а, — п».",
           "В косвенной речи меняются личные/притяжательные местоимения и лица глаголов; кавычки снимаются.",
@@ -1548,10 +1871,10 @@
     ============================================================ */
     const LS_KEY = "ru_exam_v5_state";
     let state = {
-      theme: "light",
+      theme: "dark",
       font: "inter",
       size: "md",
-      focusModes: ["soap"],
+      focusModes: [],
       focusBg: false,
       bgOpacity: 42,
       bgSpeed: 1.0,
@@ -1630,6 +1953,7 @@
         x.classList.toggle("active", m === "off" ? !hasAny : state.focusModes.includes(m));
       });
       if (!hasAny) {
+        state.focusBg = false;
         document.body.classList.remove("focus-bg-active");
         document.getElementById("bgMenuBtn").classList.remove("active");
         [bgCanvas, pvCanvas, ttCanvas].forEach(c => c.getContext("2d").clearRect(0, 0, c.width, c.height));
@@ -1647,6 +1971,20 @@
       }
       syncFocusButtons();
       saveState();
+    }
+
+
+    function formatStressHtml(str) {
+      if (!str || typeof str !== "string") return str;
+      // Preserve ё/Ё with its own diaeresis; for combining acute \u0301 on vowels, render crisp accent span
+      let s = str.replace(/([ёЁ])\u0301/g, '$1');
+      s = s.replace(/([аеиоуыэюяАЕИОУЫЭЮЯ])\u0301/g, '<span class="acc">$1</span>');
+      s = s.replace(/\u0301/g, '');
+      return s;
+    }
+    function stripStressText(str) {
+      if (!str || typeof str !== "string") return str;
+      return str.replace(/\u0301/g, '');
     }
 
     function showToast(msg) {
@@ -1714,15 +2052,28 @@
       moveNavSlider();
       Object.values(panels).forEach(p => p.classList.remove("active", "visible"));
       const sk = document.getElementById("skeletonLoader");
+      clearTimeout(switchTab._t1);
+      clearTimeout(switchTab._t2);
       const show = () => {
-        sk.style.display = "none";
-        panels[tab].classList.add("active");
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          panels[tab].classList.add("visible");
-          updateAllSegSliders();
-        }));
+        sk.classList.remove("show");
+        switchTab._t2 = setTimeout(() => {
+          sk.style.display = "none";
+          panels[tab].classList.add("active");
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            panels[tab].classList.add("visible");
+            updateAllSegSliders();
+          }));
+        }, 90);
       };
-      if (instant) show(); else { sk.style.display = "grid"; setTimeout(show, 140); }
+      if (instant) {
+        sk.style.display = "none";
+        panels[tab].classList.add("active", "visible");
+        updateAllSegSliders();
+      } else {
+        sk.style.display = "grid";
+        requestAnimationFrame(() => sk.classList.add("show"));
+        switchTab._t1 = setTimeout(show, 150);
+      }
     }
     navBtns.forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     window.addEventListener("resize", () => { moveNavSlider(); updateAllSegSliders(); });
@@ -1763,11 +2114,244 @@
       document.getElementById("gapPopover").classList.remove("open");
     });
 
+    
+    /* ============================================================
+       v6.5.0: СЛОВАРЬ ТЕРМИНОВ, ПРОСТОЙ ЯЗЫК, УМНЫЙ ПОИСК И КЛИКИ
+    ============================================================ */
+    const GLOSSARY = [
+      { id: "norm-orthoepic", cat: "Нормы языка", terms: ["орфоэпические"], title: "Орфоэпические нормы", simple: "Как правильно произносить звуки в словах: твёрдо/мягко, звонко/глухо.", def: "Правила произношения звуков и их сочетаний в устной речи.", ex: "«Тест» [тэ], «кофе» [фэ], без лишнего смягчения перед «е» в заимствованиях." },
+      { id: "norm-accent", cat: "Нормы языка", terms: ["акцентологические"], title: "Акцентологические нормы", simple: "Куда падает ударение в слове (и не меняется ли оно при склонении).", def: "Правила постановки ударения в словах и формах слов.", ex: "Звони́т, включи́т, догово́ры, то́рты, кварта́л, краси́вее." },
+      { id: "norm-lexical", cat: "Нормы языка", terms: ["лексические"], title: "Лексические нормы", simple: "Выбираем слово с нужным смыслом, без тавтологии и путаницы паронимов.", def: "Правила точного словоупотребления и сочетаемости слов.", ex: "«Надеть куртку» (не «одеть»), «предоставить слово», без «памятный сувенир»." },
+      { id: "norm-wordform", cat: "Нормы языка", terms: ["словообразовательные"], title: "Словообразовательные нормы", simple: "Собираем новые слова правильными приставками и суффиксами.", def: "Правила построения производных слов от производящих основ.", ex: "«Победить» (нет 1-го лица *«победю»), «оплатить проезд», без «подскользнуться»." },
+      { id: "norm-morph", cat: "Нормы языка", terms: ["морфологические"], title: "Морфологические нормы", simple: "Правильные окончания, род, число и падежи (без «ихний» и «договора́»).", def: "Правила образования форм слов разных частей речи.", ex: "«Пара носков», «обеих подруг», «нет мест», «их» (не «ихний»)." },
+      { id: "norm-syntax", cat: "Нормы языка", terms: ["синтаксические"], title: "Синтаксические нормы", simple: "Правильно связываем слова в словосочетания и предложения (без потери падежа).", def: "Правила построения словосочетаний, согласования, управления и связи частей.", ex: "«Согласно приказу» (Д.п.), «благодаря помощи», без «я приехал, и мне понравилось»." },
+      { id: "norm-orthographic", cat: "Нормы языка", terms: ["орфографические"], title: "Орфографические нормы", simple: "Правильные буквы на письме: корни, приставки, Н/НН, слитно/раздельно.", def: "Правила единообразного написания слов и морфем.", ex: "«В течение часа», «невысокий дом», «проверенная схема»." },
+      { id: "norm-punct", cat: "Нормы языка", terms: ["пунктуационные"], title: "Пунктуационные нормы", simple: "Запятые, тире, двоеточия и кавычки — чтобы смысл читался однозначно.", def: "Правила постановки знаков препинания в предложениях и тексте.", ex: "«Проверив расчёт, он закрыл файл.» / «Наука — двигатель прогресса.»" },
+      { id: "simple-sent", cat: "Синтаксис", terms: ["простое предложение", "простого предложения", "простые предложения"], title: "Простое предложение", simple: "Предложение, где мысль одна и грамматическая основа (кто + что делает) тоже одна.", def: "Предложение с одной грамматической основой.", ex: "«Дождь пошёл.» / «Инженер проверил схему.»" },
+      { id: "ext-sent", cat: "Синтаксис", terms: ["распространённое предложение", "распространённые предложения", "распространённость"], title: "Распространённое предложение", simple: "Предложение, в котором кроме главных слов есть пояснения: где, когда, какой, кого.", def: "Предложение, имеющее кроме главных членов хотя бы один второстепенный член.", ex: "«Утром инженер быстро проверил схему.»" },
+      { id: "complex-sent", cat: "Синтаксис", terms: ["сложное предложение", "сложные предложения", "сложного предложения"], title: "Сложное предложение", simple: "Склейка двух и более мини-предложений, у каждого своя основа.", def: "Предложение с двумя и более грамматическими основами (ССП, СПП, БСП).", ex: "«Стемнело, и фонари зажглись.»" },
+      { id: "ssp", cat: "Синтаксис", terms: ["ссп", "сложносочинённое"], title: "ССП (сложносочинённое предложение)", simple: "Два равноправных предложения соединены союзом «и», «а», «но».", def: "Сложное предложение с сочинительной связью между равноправными частями.", ex: "«Ветер стих, но облака остались.»" },
+      { id: "spp", cat: "Синтаксис", terms: ["спп", "сложноподчинённое"], title: "СПП (сложноподчинённое предложение)", simple: "Главное предложение и зависимое пояснение с «что», «когда», «потому что».", def: "Сложное предложение с подчинительной связью (главная и придаточная части).", ex: "«Мы поняли, что датчик сломан.»" },
+      { id: "bsp", cat: "Синтаксис", terms: ["бсп", "бессоюзное"], title: "БСП (бессоюзное сложное предложение)", simple: "Части стоят рядом без союзов, связь держится на паузе, двоеточии или тире.", def: "Сложное предложение, части которого связаны интонацией без союзов.", ex: "«Пошёл дождь: мы укрылись.»" },
+      { id: "one-part", cat: "Синтаксис", terms: ["односоставное", "односоставные предложения", "односоставного"], title: "Односоставное предложение", simple: "Предложение, где хватает одного главного члена — либо подлежащего, либо сказуемого.", def: "Предложение с одним главным членом, структурно не требующее второго.", ex: "«Вечереет.» / «Тишина.»" },
+      { id: "gram-base", cat: "Синтаксис", terms: ["грамматическая основа", "грамматическую основу", "основа предложения"], title: "Грамматическая основа", simple: "Скелет предложения: кто/что (подлежащее) и действие/состояние (сказуемое).", def: "Главные члены предложения (подлежащее и сказуемое или один главный член).", ex: "«Студент пишет.»" },
+      { id: "phrase", cat: "Синтаксис", terms: ["словосочетание", "словосочетания", "словосочетанием"], title: "Словосочетание", simple: "Пара слов по смыслу: главное + зависимое. Основа предложения сюда не входит.", def: "Синтаксическая единица из двух и более слов, связанных подчинительной связью.", ex: "«Новый проект», «читать книгу»." },
+      { id: "morpheme", cat: "Морфемика", terms: ["морфема", "морфемы", "морфемный", "морфем"], title: "Морфема", simple: "Минимальный кусочек слова со смыслом: приставка, корень, суффикс, окончание.", def: "Наименьшая значимая часть слова.", ex: "пере- + ход + -ы (переходы)." },
+      { id: "stem", cat: "Морфемика", terms: ["основа слова", "основу слова", "производящую основу"], title: "Основа слова", simple: "Всё слово без окончания (и без формообразующего «-л-» в прошедшем времени).", def: "Часть слова без окончания и формообразующих суффиксов.", ex: "В слове «читатель» основа — «читатель»." },
+      { id: "affix-conj", cat: "Морфология", terms: ["спряжение", "спряжения", "спряжением"], title: "Спряжение глагола", simple: "Набор окончаний глагола по лицам и числам (1-е или 2-е спряжение).", def: "Изменение глаголов по лицам и числам (в настоящем/будущем времени).", ex: "«Пишет» (I спр.), «клеит» (II спр.)." },
+      { id: "participle", cat: "Морфология", terms: ["причастие", "причастия", "причастный оборот", "причастные обороты"], title: "Причастие и причастный оборот", simple: "Слово-гибрид глагола и прилагательного: какой по действию («упавший лист»).", def: "Особая форма глагола, обозначающая признак предмета по действию.", ex: "«Статья, написанная автором, готова.»" },
+      { id: "gerund", cat: "Морфология", terms: ["деепричастие", "деепричастия", "деепричастный оборот", "деепричастные обороты"], title: "Деепричастие и деепричастный оборот", simple: "Добавочное действие: что делая? / что сделав? («идя домой»).", def: "Неизменяемая форма глагола, обозначающая добавочное действие.", ex: "«Проверив отчёт, он закрыл файл.»" },
+      { id: "norm", cat: "Культура речи", terms: ["литературный язык", "кодифицированность", "языковая норма", "нормы"], title: "Литературный язык и норма", simple: "Правильный общепринятый язык из книг, новостей и словарей.", def: "Исторически сложившаяся и закреплённая в словарях система правил речи.", ex: "«Звони́т», «догово́ры»." },
+      { id: "reduction", cat: "Фонетика", terms: ["редукция", "ассимиляция", "орфоэпия"], title: "Редукция и ассимиляция", simple: "Редукция — ослабление безударных гласных; ассимиляция — уподобление согласных.", def: "Фонетические процессы изменения звуков в слабых позициях.", ex: "«Вода» звучит ближе к [вада́]." },
+      { id: "ortho-prin", cat: "Орфография", terms: ["морфологический принцип", "орфограмма", "орфограммы"], title: "Морфологический принцип орфографии", simple: "Пишем корень/приставку одинаково, даже если слышится иначе — проверяем сильной позицией.", def: "Ведущий принцип русского письма: единообразное написание морфем.", ex: "«Вода» — проверяем «во́ды»." },
+      { id: "paronyms", cat: "Лексика", terms: ["паронимы", "омофоны", "кальки"], title: "Паронимы", simple: "Похожие по звучанию слова с разным смыслом, которые легко перепутать.", def: "Однокоренные или созвучные слова с различающимся значением.", ex: "«Одеть» (кого-то) / «надеть» (что-то)." },
+      { id: "intro-words", cat: "Пунктуация", terms: ["вводные слова", "вводные конструкции", "вставные конструкции"], title: "Вводные и вставные конструкции", simple: "Слова-комментарии говорящего («конечно», «к счастью»). Не члены предложения.", def: "Слова и обороты, выражающие отношение говорящего к высказыванию.", ex: "«Конечно, мы успеем.»" },
+      { id: "direct-speech", cat: "Пунктуация", terms: ["прямая речь", "косвенная речь"], title: "Прямая и косвенная речь", simple: "Прямая — точная цитата в кавычках; косвенная — пересказ без кавычек.", def: "Способы передачи чужого высказывания в тексте.", ex: "«Он сказал: „Готово“.» → «Он сказал, что готово.»" }
+    ];
+
+    const SIMPLE_QUESTION_MAP = {
+      1: "Это «эталонный» русский язык из учебников и словарей — чтобы все понимали друг друга одинаково.",
+      2: "Зачем нам язык: общаться, думать, хранить знания, показывать эмоции и вежливо здороваться.",
+      3: "Пять «костюмов» речи: научный, деловой, газетный, художественный и обычный разговорный.",
+      4: "Правила письма нужны, чтобы корни слов узнавались глазами, даже когда звучат странно.",
+      5: "Откуда пришли слова и как вести себя с иностранными терминами (и не путать род).",
+      6: "Язык устроен как матрёшка: от звуков и кусочков слов до целых предложений.",
+      7: "Как правильно ставить ударение и почему безударные звуки меняются.",
+      8: "Из каких кирпичиков собираются слова и как появляются новые.",
+      9: "Деление слов на команды: одни называют вещи и действия, другие связывают их.",
+      10: "Как менять существительные по падежам и не ошибаться в «пол-» и окончаниях.",
+      11: "Слова-описания («какой?»), степени сравнения и когда писать Н или НН.",
+      12: "Числа и порядок («пять», «пятый»): как их склонять и где ставить мягкий знак.",
+      13: "Указатели и замены («кто-то», «ни у кого»): где дефис, а где раздельно.",
+      14: "Действия: как определить спряжение и суффикс, чтобы не угадывать.",
+      15: "Причастие = глагол + прилагательное. Запятая нужна, если оборот стоит после слова.",
+      16: "Добавочное действие («идя», «сделав»). Почти всегда выделяется запятыми.",
+      17: "Наречия («как? где?»): правило «окна» для -а/-о и дефисы с «по-».",
+      18: "Слова-связки («в течение», «вследствие»): смотри по смыслу, слитно или раздельно.",
+      19: "«Не» и «ни»: когда отрицание пишется слитно, а когда раздельно.",
+      20: "Связки слов внутри предложения и три способа их подчинения.",
+      21: "Паспорт простого предложения: цель, эмоция, сколько основ и есть ли пояснения.",
+      22: "Предложения с одним главным членом — когда второй просто не нужен.",
+      23: "Когда между подлежащим и сказуемым ставится тире, а когда его ставить нельзя.",
+      24: "Однородные члены (список) и уточнения (сужение смысла) — как ставить знаки.",
+      25: "Когда определения-описания нужно отделить запятыми.",
+      26: "Когда обстоятельства и обороты с «несмотря на» выделяются запятыми.",
+      27: "В сложном предложении две или больше основ — не путай с одним глаголом-списком.",
+      28: "Какие знаки ставить между частями сложного предложения: запятая, двоеточие или тире.",
+      29: "Вставки и обращения — не члены предложения, но запятые любят.",
+      30: "Как передать чужие слова: точной цитатой или пересказом."
+    };
+
+    const SEARCH_SYNONYMS = {
+      "распространенное": ["распространенное", "второстепенные", "пояснения"],
+      "сложное": ["сложное", "ссп", "спп", "бсп", "основы"],
+      "простое": ["простое", "основа", "односоставное"],
+      "морфемы": ["морфема", "корень", "приставка", "суффикс", "окончание"],
+      "ошибка": ["ловушка", "неверно", "путаница", "нельзя"],
+      "ударение": ["акцентологические", "орфоэпия", "звонит", "торты"],
+      "запятая": ["пунктуация", "обособление", "оборот", "союзы"]
+    };
+
+    function levDist(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    const EXTRA_SYNONYMS = {
+      "ударение": ["ударен", "акцентолог", "звонит", "включит", "договоры", "торты", "квартал", "красивее"],
+      "ударения": ["ударен", "акцентолог", "звонит", "включит", "договоры", "торты", "квартал", "красивее"],
+      "звонит": ["ударен", "акцентолог", "включит", "спряжен"],
+      "нн": ["причаст", "прилагательн", "стеклянн", "оловянн", "деревянн", "решена"],
+      "бсп": ["бессоюзн", "двоеточи", "тире"],
+      "ссп": ["сложносочин", "сочинительн"],
+      "спп": ["сложноподчин", "придаточн"],
+      "односоставные": ["назывн", "безличн", "определенно", "неопределенно"],
+      "деепричастие": ["добавочн", "обособлен", "несмотря"],
+      "причастие": ["оборот", "страдательн", "действительн"],
+      "вводные": ["вставн", "обращен", "конечно", "почти"],
+      "предлог": ["в течение", "вследствие", "несмотря", "союз"],
+      "паронимы": ["одеть", "надеть", "эффектн", "эффективн"]
+    };
+
+    function stemRu(w) {
+      return String(w || "")
+        .toLowerCase()
+        .replace(/ё/g, "е")
+        .replace(/(иями|ями|ами|ого|ему|ому|ыми|ими|ая|яя|ое|ее|ые|ие|ом|ем|ам|ям|ях|ах|ов|ев|ей|ий|ой|ую|юю|ть|ти|ся|сь|ться|ется|ится|у|ю|а|я|е|и|о|ы)$/g, "");
+    }
+
+    function smartSearchScore(query, fields) {
+      const norm = s => String(s || "").toLowerCase().replace(/ё/g, "е");
+      const q = norm(query).trim();
+      if (!q) return 1;
+      const title = norm(fields.title || "");
+      const shortT = norm(fields.short || "");
+      const body = norm(fields.body || "");
+      const all = `${title} ${shortT} ${body}`;
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const words = all.match(/[а-яa-z0-9-]+/g) || [];
+      let totalScore = 0;
+
+      for (const tok of tokens) {
+        const stem = stemRu(tok);
+        let tokScore = 0;
+        if (title.includes(tok)) tokScore += 12;
+        else if (stem.length >= 3 && title.includes(stem)) tokScore += 8;
+        if (shortT.includes(tok)) tokScore += 7;
+        else if (stem.length >= 3 && shortT.includes(stem)) tokScore += 5;
+        if (body.includes(tok)) tokScore += 4;
+        else if (stem.length >= 3 && body.includes(stem)) tokScore += 3;
+        if (!tokScore) {
+          const synList = [
+            ...(SEARCH_SYNONYMS[tok] || []),
+            ...(EXTRA_SYNONYMS[tok] || []),
+            ...(SEARCH_SYNONYMS[stem] || []),
+            ...(EXTRA_SYNONYMS[stem] || [])
+          ];
+          if (synList.some(sy => all.includes(norm(sy)))) tokScore += 4;
+        }
+        if (!tokScore) {
+          const gHit = GLOSSARY.some(g =>
+            (norm(g.title).includes(tok) || norm(g.simple).includes(tok) || norm(g.def).includes(tok)) &&
+            g.terms.some(t => all.includes(norm(t)))
+          );
+          if (gHit) tokScore += 3;
+        }
+        if (!tokScore && tok.length >= 3) {
+          const maxErr = tok.length >= 7 ? 2 : 1;
+          const fuzzyHit = words.some(w => {
+            const ws = stemRu(w);
+            if (w.startsWith(tok) || ws.startsWith(stem)) return true;
+            if (Math.abs(w.length - tok.length) > maxErr) return false;
+            return levDist(tok, w) <= maxErr || (stem.length >= 3 && levDist(stem, ws) <= maxErr);
+          });
+          if (fuzzyHit) tokScore += 2;
+        }
+        if (!tokScore) return 0;
+        totalScore += tokScore;
+      }
+      return totalScore;
+    }
+
+    function smartSearchMatch(query, text) {
+      return smartSearchScore(query, { body: text }) > 0;
+    }
+
+    const TERM_ENTRIES = [];
+    GLOSSARY.forEach(entry => {
+      entry.terms.forEach(t => TERM_ENTRIES.push({ term: t, entry }));
+    });
+    TERM_ENTRIES.sort((a, b) => b.term.length - a.term.length);
+
+    function linkTermsInHtml(html, allowLinks = true) {
+      html = formatStressHtml(html);
+      if (!allowLinks || !html) return html;
+      const parts = String(html).split(/(<[^>]+>)/g);
+      const termRegex = new RegExp(
+        `(^|[^а-яёa-z0-9_-])(${TERM_ENTRIES.map(x => x.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=$|[^а-яёa-z0-9_-])`,
+        "gi"
+      );
+      return parts.map(part => {
+        if (!part || part.startsWith("<")) return part;
+        return part.replace(termRegex, (m, prefix, word) => {
+          const lw = word.toLowerCase().replace(/ё/g, "е");
+          const found = TERM_ENTRIES.find(x => x.term.toLowerCase().replace(/ё/g, "е") === lw);
+          if (!found) return m;
+          return `${prefix}<button type="button" class="term-link" data-term="${found.entry.id}">${word}</button>`;
+        });
+      }).join("");
+    }
+
+    function openTermModal(termId) {
+      const entry = GLOSSARY.find(g => g.id === termId);
+      if (!entry) return;
+      document.getElementById("termModalCat").textContent = entry.cat;
+      document.getElementById("termModalTitle").textContent = entry.title;
+      const related = GLOSSARY.filter(g => g.id !== entry.id && g.cat === entry.cat).slice(0, 4);
+      document.getElementById("termModalBody").innerHTML = `
+        <div class="simple-box" style="display:block;"><strong>Простыми словами:</strong> ${entry.simple}</div>
+        <div class="q-short"><strong>Определение:</strong> ${entry.def}</div>
+        <div class="example-box"><strong>Пример:</strong> ${entry.ex}</div>
+        ${related.length ? `<div style="margin-top:4px;"><div class="pop-label">Ещё по теме «${entry.cat}»</div><div class="term-related">${related.map(r => `<button type="button" class="rule-link-pill" data-term="${r.id}">${r.title}</button>`).join("")}</div></div>` : ""}
+      `;
+      document.getElementById("termModalBackdrop").classList.add("open");
+    }
+
+    document.getElementById("termModalClose").onclick = () => document.getElementById("termModalBackdrop").classList.remove("open");
+    document.getElementById("termModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "termModalBackdrop") e.currentTarget.classList.remove("open");
+    });
+    document.addEventListener("click", (e) => {
+      const tBtn = e.target.closest("[data-term]");
+      if (!tBtn) return;
+      if (e.target.closest("#tab-test")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openTermModal(tBtn.dataset.term);
+    });
+    const ogb = document.getElementById("openGlossaryBtn"); if (ogb) ogb.onclick = () => openTermModal(GLOSSARY[0].id);
+    const sbGl = document.getElementById("sidebarGlossaryBtn"); if (sbGl) sbGl.onclick = () => openTermModal(GLOSSARY[0].id);
+    const gBadge = document.getElementById("glossaryCountBadge");
+    if (gBadge) gBadge.textContent = GLOSSARY.length;
+
     /* ============================================================
        5. БАЗА ЗНАНИЙ (УМНЫЙ КЛИК ПО КАРТОЧКЕ С ЗАЩИТОЙ ОТ СКРОЛЛА)
     ============================================================ */
     let kbSelectedCats = new Set(["Общие сведения", "Фонетика и орфоэпия", "Фонетика и морфемика", "Морфология", "Синтаксис и пунктуация"]);
     let kbMode = "brief";
+    let kbAutoExpand = true;
+    const kbManualExpanded = new Set();
 
     initMultiSelect({
       triggerId: "kbFilterTrigger", menuId: "kbFilterMenu", summaryId: "kbFilterSummary", selectedSet: kbSelectedCats,
@@ -1794,58 +2378,107 @@
         if (!qn) return text;
         const safe = qn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const pat = safe.replace(/е/g, "[её]");
-        return String(text).replace(new RegExp(`(${pat})`, "gi"), "<mark class=\"hl\">$1</mark>");
+        return formatStressHtml(String(text).replace(new RegExp(`(${pat})`, "gi"), "<mark class=\"hl\">$1</mark>"));
       };
-      const qList = QUESTIONS.filter(item => {
-        if (onlyFav && !state.favs.includes(item.id)) return false;
-        if (activeCats.length && !activeCats.includes(item.cat)) return false;
-        if (qn) return norm(item.id + " " + item.q + " " + item.short + " " + (item.script || "") + " " + item.points.join(" ") + " " + item.fullExtra + " " + item.ex + " " + item.err).includes(qn);
-        return true;
-      });
+      const qList = QUESTIONS.map(item => {
+        if (onlyFav && !state.favs.includes(item.id)) return null;
+        if (activeCats.length && !activeCats.includes(item.cat)) return null;
+        if (!qn) return { item, score: 1 };
+        const score = smartSearchScore(q, {
+          title: `${item.id} ${item.q}`,
+          short: item.short,
+          body: `${SIMPLE_QUESTION_MAP[item.id] || ""} ${item.script || ""} ${item.points.join(" ")} ${item.fullExtra} ${item.ex} ${item.err}`
+        });
+        return score > 0 ? { item, score } : null;
+      }).filter(Boolean).sort((a, b) => qn ? b.score - a.score : a.item.id - b.item.id).map(x => x.item);
+      const shouldAutoExpand = kbAutoExpand && (Boolean(qn) || onlyFav || (activeCats.length > 0 && activeCats.length < 5));
       document.getElementById("kbTheoryCount").textContent = qList.length;
-      const isExpanded = kbMode === "full" || kbMode === "max";
-      const isMax = kbMode === "max";
       document.getElementById("questionsContainer").innerHTML = qList.map((item, idx) => {
         const isFav = state.favs.includes(item.id);
+        const isManualOpen = kbManualExpanded.has(item.id);
+        const isExpanded = shouldAutoExpand || isManualOpen;
         const rLinks = item.rules.map(rid => {
           const r = RULES.find(x => x.id === rid);
           return r ? `<button type="button" class="rule-link-pill" data-jump="${r.id}"><svg class="ico ico-sm"><use href="#i-link"/></svg>${r.title}</button>` : "";
         }).join("");
         return `
-          <article class="kb-card ${isExpanded ? "expanded" : ""} ${isMax ? "show-max" : ""}" id="q-${item.id}" style="animation-delay:${Math.min(idx * 18, 260)}ms">
+          <article class="kb-card ${isExpanded ? "expanded" : ""}" data-qid="${item.id}" id="q-${item.id}" style="animation-delay:${Math.min(idx * 14, 220)}ms">
             <div class="card-top">
               <div>
                 <div class="card-meta"><span class="tag-num">Вопрос ${item.id}</span><span class="tag-cat">${item.cat}</span></div>
                 <h3 class="card-title">${hl(item.q)}</h3>
               </div>
               <div class="card-actions">
-                <button type="button" class="icon-btn ${isFav ? "fav" : ""}" data-fav="${item.id}"><svg class="ico ico-sm ${isFav ? "ico-fill" : ""}"><use href="#i-star"/></svg></button>
-                <button type="button" class="icon-btn chevron" data-chev-toggle><svg class="ico"><use href="#i-chev"/></svg></button>
+                <button type="button" class="icon-btn ${isFav ? "fav" : ""}" data-fav="${item.id}" title="В избранное"><svg class="ico ico-sm ${isFav ? "ico-fill" : ""}"><use href="#i-star"/></svg></button>
+                <button type="button" class="icon-btn chevron" data-chev-toggle title="Развернуть/свернуть"><svg class="ico"><use href="#i-chev"/></svg></button>
               </div>
             </div>
-            <div class="q-short"><strong>Кратко:</strong> ${hl(item.short)}</div>
+            <div class="q-short"><strong>Суть:</strong> ${linkTermsInHtml(hl(item.short))}</div>
             <div class="collapse-wrap"><div class="collapse-inner"><div class="detail-box">
-              ${item.script ? `<div class="script-box"><strong>Как ответить преподу:</strong> ${hl(item.script)}</div>` : ""}
-              <ul class="detail-list">${item.points.map(p => `<li>${hl(p)}</li>`).join("")}</ul>
-              <div class="max-box"><strong>Полный разбор:</strong> ${hl(item.fullExtra)}</div>
-              <div class="example-box"><strong>Пример:</strong> ${hl(item.ex)}</div>
-              <div class="mistake-box"><strong>Частая ошибка:</strong> ${hl(item.err)}</div>
+              ${item.script ? `<div class="answer-block"><div class="answer-mode-bar"><strong>Готовый ответ преподавателю</strong><button type="button" class="copy-ans-btn" data-copy-q="${item.id}">Копировать ответ</button></div>${linkTermsInHtml(hl(item.script))}</div>` : ""}
+              <div class="simple-box" style="display:block;"><strong>Простыми словами:</strong> ${linkTermsInHtml(hl(SIMPLE_QUESTION_MAP[item.id] || item.short))}</div>
+              <ul class="detail-list">${item.points.map(p => `<li>${linkTermsInHtml(hl(p))}</li>`).join("")}</ul>
+              <div class="max-box" style="display:block;"><strong>Углубление:</strong> ${linkTermsInHtml(hl(item.fullExtra))}</div>
+              <div class="example-box"><strong>Примеры:</strong> ${linkTermsInHtml(hl(item.ex))}</div>
+              <div class="mistake-box"><strong>Частые ошибки:</strong> ${linkTermsInHtml(hl(item.err))}</div>
               ${rLinks ? `<div class="rule-links">${rLinks}</div>` : ""}
             </div></div></div>
           </article>`;
       }).join("");
 
-      const rList = RULES.filter(r => !qn || norm(r.title + " " + r.desc + " " + r.ex + " " + r.err + " " + r.cat).includes(qn));
+      const rList = RULES.map(r => {
+        if (!qn) return { r, score: 1 };
+        const score = smartSearchScore(q, { title: r.title, short: r.desc, body: `${r.ex} ${r.err} ${r.cat}` });
+        return score > 0 ? { r, score } : null;
+      }).filter(Boolean).sort((a, b) => qn ? b.score - a.score : 0).map(x => x.r);
+      const statsEl = document.getElementById("kbSearchStats");
+      if (statsEl) {
+        statsEl.textContent = qn
+          ? `Найдено: ${qList.length} билетов и ${rList.length} правил по запросу «${q}»`
+          : `Показано: ${qList.length} билетов и ${rList.length} правил`;
+      }
+      if (!qList.length && !rList.length) {
+        document.getElementById("questionsContainer").innerHTML = `<div class="empty-state-card">Ничего не найдено по запросу «${q}». Попробуй другой термин или <button type="button" class="term-link" onclick="document.getElementById('kbSearchClear').click()">сбросить поиск</button>.</div>`;
+      }
       document.getElementById("kbRulesCount").textContent = rList.length;
       document.getElementById("rulesContainer").innerHTML = rList.map((r, idx) => `
-        <article class="kb-card expanded" id="rule-${r.id}" data-group="${r.group}" style="cursor:default; animation-delay:${Math.min(idx * 16, 240)}ms">
+        <article class="kb-card expanded" id="rule-${r.id}" data-group="${r.group}" style="cursor:default; animation-delay:${Math.min(idx * 12, 200)}ms">
           <div class="card-meta"><span class="tag-num">${hl(r.cat)}</span></div>
           <h3 class="card-title" style="margin-bottom:8px;">${hl(r.title)}</h3>
-          <p style="font-size:0.86rem; margin-bottom:9px;">${hl(r.desc)}</p>
-          <div class="example-box" style="margin-bottom:7px;"><strong>Пример:</strong> ${hl(r.ex)}</div>
-          <div class="mistake-box"><strong>Ошибка:</strong> ${hl(r.err)}</div>
+          <p style="font-size:0.86rem; margin-bottom:9px;">${linkTermsInHtml(hl(r.desc))}</p>
+          <div class="example-box" style="margin-bottom:7px;"><strong>Пример:</strong> ${linkTermsInHtml(hl(r.ex))}</div>
+          <div class="mistake-box"><strong>Ошибка:</strong> ${linkTermsInHtml(hl(r.err))}</div>
         </article>`).join("");
     }
+
+    const autoExpBtn = document.getElementById("kbAutoExpandBtn");
+    function syncAutoExpandBtn() {
+      if (!autoExpBtn) return;
+      autoExpBtn.setAttribute("aria-pressed", String(kbAutoExpand));
+      autoExpBtn.textContent = kbAutoExpand ? "Авто: вкл" : "Авто: выкл";
+      autoExpBtn.classList.toggle("btn-primary", kbAutoExpand);
+      autoExpBtn.classList.toggle("btn-tonal", !kbAutoExpand);
+    }
+    syncAutoExpandBtn();
+    autoExpBtn.onclick = () => {
+      kbAutoExpand = !kbAutoExpand;
+      syncAutoExpandBtn();
+      renderKB();
+      showToast(kbAutoExpand ? "Авторазворот при поиске/фильтрах включён" : "Авторазворот выключен");
+    };
+    document.getElementById("kbExpandAllBtn").onclick = () => {
+      document.querySelectorAll("#questionsContainer .kb-card").forEach(c => {
+        c.classList.add("expanded");
+        const qid = Number(c.dataset.qid);
+        if (qid) kbManualExpanded.add(qid);
+      });
+      showToast("Все вопросы развёрнуты");
+    };
+    document.getElementById("kbCollapseAllBtn").onclick = () => {
+      kbManualExpanded.clear();
+      document.querySelectorAll("#questionsContainer .kb-card").forEach(c => c.classList.remove("expanded"));
+      showToast("Все вопросы свёрнуты");
+    };
 
     // Умная логика клика по всей карточке (не срабатывает при скролле, свайпе или выделении текста)
     const qContainer = document.getElementById("questionsContainer");
@@ -1856,6 +2489,20 @@
       cardDownTime = Date.now();
     });
     qContainer.addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-copy-q]");
+      if (copyBtn) {
+        e.stopPropagation();
+        const qItem = QUESTIONS.find(x => x.id === Number(copyBtn.dataset.copyQ));
+        if (qItem) {
+          const textToCopy = `${qItem.q}\n\n${qItem.script || qItem.short}`;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(textToCopy).then(() => showToast("Ответ скопирован")).catch(() => showToast("Не удалось скопировать"));
+          } else {
+            showToast("Буфер недоступен");
+          }
+        }
+        return;
+      }
       const fav = e.target.closest("[data-fav]");
       if (fav) {
         e.stopPropagation();
@@ -1867,14 +2514,21 @@
       if (jmp) {
         e.stopPropagation();
         const el = document.getElementById("rule-" + jmp.dataset.jump);
-        if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1500); }
+        if (el) { el.classList.add("expanded"); el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1500); }
         return;
       }
       const card = e.target.closest(".kb-card");
       if (!card) return;
+      const syncCardManual = () => {
+        const qid = Number(card.dataset.qid);
+        if (!qid) return;
+        if (card.classList.contains("expanded")) kbManualExpanded.add(qid);
+        else kbManualExpanded.delete(qid);
+      };
       // Проверка кнопки-стрелки — всегда работает мгновенно
       if (e.target.closest("[data-chev-toggle]")) {
         card.classList.toggle("expanded");
+        syncCardManual();
         return;
       }
       // Защита от скролла/свайпа/выделения
@@ -1884,6 +2538,7 @@
       if (dist > 8 || dt > 600 || sel.length > 0) return;
       if (e.target.closest("button, a")) return;
       card.classList.toggle("expanded");
+      syncCardManual();
     });
 
     document.querySelectorAll("[data-scroll]").forEach(btn => {
@@ -1896,13 +2551,16 @@
       });
     });
     document.getElementById("kbSearch").addEventListener("input", renderKB);
-    document.getElementById("kbModeSeg").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-kbmode]"); if (!b) return;
-      kbMode = b.dataset.kbmode;
-      document.querySelectorAll("#kbModeSeg .seg-btn").forEach(x => x.classList.toggle("active", x.dataset.kbmode === kbMode));
-      updateSegSlider(document.getElementById("kbModeSeg"));
-      renderKB();
-    });
+const kbModeSegEl = document.getElementById("kbModeSeg");
+    if (kbModeSegEl) {
+      kbModeSegEl.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-kbmode]"); if (!b) return;
+        kbMode = b.dataset.kbmode;
+        document.querySelectorAll("#kbModeSeg .seg-btn").forEach(x => x.classList.toggle("active", x.dataset.kbmode === kbMode));
+        updateSegSlider(kbModeSegEl);
+        renderKB();
+      });
+    }
 
     /* ============================================================
        6. ТАБЛИЦЫ (ЖЕСТЫ ПАЛЬЦАМИ: PINCH-ZOOM, PAN, DOUBLE-TAP, STICKY)
@@ -1926,8 +2584,9 @@
     }
 
     function getQuestionAnswerText(x) {
-      if (tableDepth === "brief") return x.short;
-      return `<strong>${x.short}</strong>${x.script ? `<div style="margin-top:6px; color:var(--info);"><strong>Ответ преподу:</strong> ${x.script}</div>` : ""}<ul style="margin-top:6px; padding-left:16px;">${x.points.map(p => `<li>${p}</li>`).join("")}</ul><div style="margin-top:6px; color:var(--text-muted);">${x.fullExtra}</div>`;
+      if (tableDepth === "simple") return linkTermsInHtml(`<div class="simple-box" style="display:block;"><strong>Просто:</strong> ${SIMPLE_QUESTION_MAP[x.id] || x.short}</div>`);
+      if (tableDepth === "brief") return linkTermsInHtml(x.short);
+      return linkTermsInHtml(`<strong>${x.short}</strong>${x.script ? `<div style="margin-top:6px; color:var(--info);"><strong>Ответ преподу:</strong> ${x.script}</div>` : ""}<ul style="margin-top:6px; padding-left:16px;">${x.points.map(p => `<li>${p}</li>`).join("")}</ul><div style="margin-top:6px; color:var(--text-muted);">${x.fullExtra}</div>`);
     }
 
     function renderTable() {
@@ -1953,17 +2612,17 @@
 
       if (tableMode === "questions") {
         thead.innerHTML = `<tr><th${scClass} data-sort="id">№</th><th data-sort="cat">Раздел</th><th data-sort="q">Вопрос</th><th>Ответ (${tableDepth === "brief" ? "кратко" : "подробно"})</th><th>Пример / Ошибка</th></tr>`;
-        const rows = QUESTIONS.filter(x => !q || (x.id + x.cat + x.q + x.short + x.fullExtra).toLowerCase().includes(q)).sort((a, b) => (a[tableSort.key] > b[tableSort.key] ? 1 : -1) * (tableSort.asc ? 1 : -1));
-        tbody.innerHTML = rows.map((x, idx) => `<tr data-ridx="${idx}" class="${tSelectedRow === idx ? "selected-row" : ""}"><td${scClass}><strong>${x.id}</strong></td><td>${x.cat}</td><td><strong>${x.q}</strong></td><td>${getQuestionAnswerText(x)}</td><td><div>${x.ex}</div><div style="color:var(--error); margin-top:4px;">${x.err}</div></td></tr>`).join("");
+        const rows = QUESTIONS.filter(x => !qRaw || smartSearchMatch(qRaw, x.id + " " + x.cat + " " + x.q + " " + x.short + " " + (SIMPLE_QUESTION_MAP[x.id] || "") + " " + x.fullExtra + " " + x.ex + " " + x.err)).sort((a, b) => (a[tableSort.key] > b[tableSort.key] ? 1 : -1) * (tableSort.asc ? 1 : -1));
+        tbody.innerHTML = rows.map((x, idx) => `<tr data-ridx="${idx}" class="${tSelectedRow === idx ? "selected-row" : ""}"><td${scClass}><strong>${x.id}</strong></td><td>${x.cat}</td><td><strong>${x.q}</strong></td><td>${getQuestionAnswerText(x)}</td><td><div>${linkTermsInHtml(x.ex)}</div><div style="color:var(--error); margin-top:4px;">${linkTermsInHtml(x.err)}</div></td></tr>`).join("");
         cardsView.innerHTML = rows.map(x => `<div class="t-card-item"><div class="t-card-head"><span class="tag-num">№ ${x.id}</span><span class="tag-cat">${x.cat}</span></div><strong>${x.q}</strong><div style="font-size:0.84rem;">${getQuestionAnswerText(x)}</div><div style="font-size:0.8rem; color:var(--success);">${x.ex}</div><div style="font-size:0.8rem; color:var(--error);">${x.err}</div></div>`).join("");
       } else if (tableMode === "rules") {
         thead.innerHTML = `<tr><th${scClass}>Раздел</th><th>Правило</th><th>Суть</th><th>Пример${tableDepth !== "brief" ? " / Ошибка" : ""}</th></tr>`;
-        const rows = RULES.filter(r => !q || (r.cat + r.title + r.desc + r.err).toLowerCase().includes(q));
-        tbody.innerHTML = rows.map((r, idx) => `<tr data-ridx="${idx}" class="${tSelectedRow === idx ? "selected-row" : ""}"><td${scClass}>${r.cat}</td><td><strong>${r.title}</strong></td><td>${r.desc}</td><td><div>${r.ex}</div>${tableDepth !== "brief" ? `<div style="color:var(--error); margin-top:4px;">Ошибка: ${r.err}</div>` : ""}</td></tr>`).join("");
+        const rows = RULES.filter(r => !qRaw || smartSearchMatch(qRaw, r.cat + " " + r.title + " " + r.desc + " " + r.ex + " " + r.err));
+        tbody.innerHTML = rows.map((r, idx) => `<tr data-ridx="${idx}" class="${tSelectedRow === idx ? "selected-row" : ""}"><td${scClass}>${r.cat}</td><td><strong>${linkTermsInHtml(r.title)}</strong></td><td>${linkTermsInHtml(r.desc)}</td><td><div>${linkTermsInHtml(r.ex)}</div>${tableDepth !== "brief" ? `<div style="color:var(--error); margin-top:4px;">Ошибка: ${linkTermsInHtml(r.err)}</div>` : ""}</td></tr>`).join("");
         cardsView.innerHTML = rows.map(r => `<div class="t-card-item"><div class="t-card-head"><span class="tag-num">${r.cat}</span></div><strong>${r.title}</strong><div style="font-size:0.84rem;">${r.desc}</div><div style="font-size:0.8rem; color:var(--success);">${r.ex}</div>${tableDepth !== "brief" ? `<div style="font-size:0.8rem; color:var(--error);">Ошибка: ${r.err}</div>` : ""}</div>`).join("");
       } else {
         thead.innerHTML = `<tr><th${scClass}>Ловушка / ошибка</th><th>Правило</th><th>Верно</th></tr>`;
-        const rows = TRAPS.filter(t => !q || (t.trap + t.rule + t.ok).toLowerCase().includes(q));
+        const rows = TRAPS.filter(t => !qRaw || smartSearchMatch(qRaw, t.trap + " " + t.rule + " " + t.ok));
         tbody.innerHTML = rows.map((t, idx) => `<tr data-ridx="${idx}" class="${tSelectedRow === idx ? "selected-row" : ""}"><td${scClass} style="color:var(--error);"><strong>${t.trap}</strong></td><td>${t.rule}</td><td style="color:var(--success);"><strong>${t.ok}</strong></td></tr>`).join("");
         cardsView.innerHTML = rows.map(t => `<div class="t-card-item"><div class="t-card-head"><span style="color:var(--error);">${t.trap}</span><span style="color:var(--success);">${t.ok}</span></div><div style="font-size:0.84rem;">${t.rule}</div></div>`).join("");
       }
@@ -2074,69 +2733,330 @@
     document.getElementById("kbSearchClear").onclick = () => { const i = document.getElementById("kbSearch"); i.value = ""; renderKB(); i.focus(); };
     document.getElementById("tableSearchClear").onclick = () => { const i = document.getElementById("tableSearch"); i.value = ""; renderTable(); i.focus(); };
 
-    document.getElementById("exportCsvBtn").onclick = () => {
-      const esc = s => `"${String(s).replace(/"/g, '""')}"`;
-      const lines = [["№", "Раздел", "Вопрос", "Ответ", "Пример"].map(esc).join(";")];
-      QUESTIONS.forEach(x => {
-        const ans = tableDepth === "brief" ? x.short : `${x.short} | ${x.points.join(" ")} | ${x.fullExtra}`;
-        lines.push([x.id, x.cat, x.q, ans, x.ex].map(esc).join(";"));
-      });
-      const url = URL.createObjectURL(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+    function getActiveExportPayload() {
+      const qRaw = document.getElementById("tableSearch").value.trim();
+      const sc = document.getElementById("tableScroll");
+      const isNarrow = window.innerWidth <= 700;
+      const isCardsLayout = sc ? (isNarrow ? !sc.classList.contains("force-table") : tMobileCards) : false;
+      const titleMap = { questions: "Вопросы (1–30)", rules: "Правила (26)", traps: "Ловушки (14)" };
+      const depthMap = { brief: "Кратко", full: "Подробно", simple: "Просто" };
+      const layoutLabel = isCardsLayout ? "Карточки" : "Таблица";
+
+      const plainAnswer = (x) => {
+        if (tableDepth === "simple") return SIMPLE_QUESTION_MAP[x.id] || x.short;
+        if (tableDepth === "brief") return x.short;
+        const parts = [x.short];
+        if (x.script) parts.push("Ответ преподу: " + x.script);
+        if (x.points && x.points.length) parts.push(x.points.map(p => "• " + p).join("\n"));
+        if (x.fullExtra) parts.push(x.fullExtra);
+        return parts.join("\n");
+      };
+
+      if (tableMode === "questions") {
+        const headers = ["№", "Раздел", "Вопрос", `Ответ (${depthMap[tableDepth] || tableDepth})`, "Пример / Ошибка"];
+        const rowsData = QUESTIONS
+          .filter(x => !qRaw || smartSearchMatch(qRaw, x.id + " " + x.cat + " " + x.q + " " + x.short + " " + (SIMPLE_QUESTION_MAP[x.id] || "") + " " + x.fullExtra + " " + x.ex + " " + x.err))
+          .sort((a, b) => (a[tableSort.key] > b[tableSort.key] ? 1 : -1) * (tableSort.asc ? 1 : -1));
+        const rows = rowsData.map(x => [String(x.id), x.cat, x.q, plainAnswer(x), `${x.ex}\nОшибка: ${x.err}`]);
+        return { mode: tableMode, depth: tableDepth, layout: layoutLabel, isCardsLayout, query: qRaw, title: titleMap[tableMode], headers, rows };
+      }
+      if (tableMode === "rules") {
+        const headers = ["Раздел", "Правило", "Суть", tableDepth !== "brief" ? "Пример / Ошибка" : "Пример"];
+        const rowsData = RULES.filter(r => !qRaw || smartSearchMatch(qRaw, r.cat + " " + r.title + " " + r.desc + " " + r.ex + " " + r.err));
+        const rows = rowsData.map(r => [r.cat, r.title, r.desc, tableDepth !== "brief" ? `${r.ex}\nОшибка: ${r.err}` : r.ex]);
+        return { mode: tableMode, depth: tableDepth, layout: layoutLabel, isCardsLayout, query: qRaw, title: titleMap[tableMode], headers, rows };
+      }
+      const headers = ["Ловушка / ошибка", "Правило", "Верно"];
+      const rowsData = TRAPS.filter(t => !qRaw || smartSearchMatch(qRaw, t.trap + " " + t.rule + " " + t.ok));
+      const rows = rowsData.map(t => [t.trap, t.rule, t.ok]);
+      return { mode: tableMode, depth: tableDepth, layout: layoutLabel, isCardsLayout, query: qRaw, title: titleMap[tableMode], headers, rows };
+    }
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "russkiy_yazyk.csv";
+      a.download = filename;
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("CSV скачан");
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const p = getActiveExportPayload();
+      if (!p.rows.length) { showToast("Нет данных для экспорта"); return; }
+      const esc = s => `"${String(s ?? "").replace(/"/g, '""')}"`;
+      const lines = [p.headers.map(esc).join(";")];
+      p.rows.forEach(cells => lines.push(cells.map(c => String(c).replace(/\s*\n\s*/g, " / ")).map(esc).join(";")));
+      triggerDownloadBlob(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), `export_${p.mode}_${p.depth}.csv`);
+      showToast(`CSV скачан (${p.title}, ${p.rows.length} строк)`);
     };
-    document.getElementById("exportPdfBtn").onclick = () => window.print();
+
+    document.getElementById("exportPdfBtn").onclick = () => {
+      const p = getActiveExportPayload();
+      if (!p.rows.length) { showToast("Нет данных для экспорта"); return; }
+      const root = document.getElementById("printExportRoot");
+      const escHtml = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      const meta = `Вид: ${p.layout} · Режим: ${p.depth} · Записей: ${p.rows.length}${p.query ? ` · Фильтр: «${escHtml(p.query)}»` : ""}`;
+      let bodyHtml = "";
+      if (p.isCardsLayout) {
+        bodyHtml = `<div class="pe-cards">${p.rows.map(cells => {
+          const head = cells.slice(0, 2).map(escHtml).join(" · ");
+          const title = escHtml(cells[2] || cells[1] || "");
+          const rest = cells.slice(p.mode === "questions" ? 3 : 2).map(escHtml).join("<br>");
+          return `<div class="pe-card"><div class="pe-card-top">${head}</div><div class="pe-card-title">${title}</div><div class="pe-card-body">${rest}</div></div>`;
+        }).join("")}</div>`;
+      } else {
+        bodyHtml = `<table class="pe-table"><thead><tr>${p.headers.map(h => `<th>${escHtml(h)}</th>`).join("")}</tr></thead><tbody>${p.rows.map(cells => `<tr>${cells.map(c => `<td>${escHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      }
+      root.innerHTML = `<div class="pe-head"><div class="pe-title">Русский язык · ${escHtml(p.title)}</div><div class="pe-meta">${meta}</div></div>${bodyHtml}`;
+      const cleanup = () => { root.innerHTML = ""; window.removeEventListener("afterprint", cleanup); };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      setTimeout(cleanup, 1200);
+    };
+
     document.getElementById("exportPngBtn").onclick = () => {
-      const wrapLines = (ctx, text, maxW) => {
-        const words = String(text).split(/\s+/);
-        const out = [];
-        let line = "";
-        for (const w of words) {
-          const test = line ? line + " " + w : w;
-          if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; }
-          else line = test;
+      const p = getActiveExportPayload();
+      if (!p.rows.length) { showToast("Нет данных для экспорта"); return; }
+      const cs = getComputedStyle(document.documentElement);
+      const getVar = (name, fallback) => cs.getPropertyValue(name).trim() || fallback;
+      const bg = getVar("--bg", "#0c131f");
+      const surface = getVar("--surface-solid", "#141e2e");
+      const surfaceAlt = getVar("--bg", "#0c131f");
+      const headBg = getVar("--primary-container", "#20334d");
+      const headFg = getVar("--on-primary-container", "#d6e7ff");
+      const primary = getVar("--primary", "#8cbfff");
+      const borderCol = getVar("--outline", "#2b3f5c");
+      const textCol = getVar("--text", "#e6effa");
+      const mutedCol = getVar("--text-muted", "#93a8c7");
+      const successCol = getVar("--success", "#5cd69f");
+      const errorCol = getVar("--error", "#ff8a8a");
+      const fontFamily = getVar("--font-body", "Inter, sans-serif");
+
+      const mCanvas = document.createElement("canvas");
+      const mctx = mCanvas.getContext("2d");
+      const padX = 24;
+      const totalW = p.isCardsLayout ? 960 : 1440;
+      const contentW = totalW - padX * 2;
+      const bannerH = 74;
+
+      const wrapText = (text, maxW, font) => {
+        mctx.font = font;
+        const paras = String(text || "").split("\n");
+        const lines = [];
+        for (const para of paras) {
+          if (!para.trim()) { lines.push(""); continue; }
+          const words = para.split(/\s+/);
+          let cur = "";
+          for (const w of words) {
+            const test = cur ? cur + " " + w : w;
+            if (mctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+            else cur = test;
+          }
+          if (cur) lines.push(cur);
         }
-        if (line) out.push(line);
-        return out;
+        return lines.length ? lines : [""];
       };
-      const measureC = document.createElement("canvas");
-      const mctx = measureC.getContext("2d");
-      mctx.font = "14px sans-serif";
-      let totalH = 130;
-      const items = QUESTIONS.map(x => {
-        const lines = wrapLines(mctx, `${x.q} — ${x.short}`, 990);
-        const rowH = Math.max(44, lines.length * 20 + 18);
-        totalH += rowH + 6;
-        return { x, lines, rowH };
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      const finishPng = () => {
+        const fname = `export_${p.mode}_${p.depth}_${p.isCardsLayout ? "cards" : "table"}.png`;
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) { triggerDownloadBlob(blob, fname); showToast(`PNG скачан (${p.layout}, ${p.rows.length} шт.)`); }
+            else {
+              const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = fname; a.click();
+              showToast(`PNG скачан (${p.layout})`);
+            }
+          }, "image/png");
+        } else {
+          const a = document.createElement("a"); a.href = canvas.toDataURL("image/png"); a.download = fname; a.click();
+          showToast(`PNG скачан (${p.layout})`);
+        }
+      };
+
+      if (p.isCardsLayout) {
+        const cardGap = 12;
+        const laidCards = p.rows.map(cells => {
+          const metaLines = wrapText(cells.slice(0, 2).join(" · "), contentW - 32, `700 12px ${fontFamily}`);
+          const titleLines = wrapText(cells[2] || cells[1] || "", contentW - 32, `700 15px ${fontFamily}`);
+          const bodyLines = wrapText(cells.slice(p.mode === "questions" ? 3 : 2).join("\n"), contentW - 32, `400 13px ${fontFamily}`);
+          const h = 24 + metaLines.length * 17 + titleLines.length * 21 + bodyLines.length * 19 + 16;
+          return { metaLines, titleLines, bodyLines, h };
+        });
+        const totalH = bannerH + 16 + laidCards.reduce((s, c) => s + c.h + cardGap, 0) + 20;
+        canvas.width = totalW * dpr; canvas.height = totalH * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, totalW, totalH);
+        ctx.fillStyle = surface; ctx.fillRect(padX, 14, contentW, bannerH - 18);
+        ctx.strokeStyle = borderCol; ctx.strokeRect(padX + 0.5, 14.5, contentW - 1, bannerH - 19);
+        ctx.fillStyle = headFg; ctx.font = `800 19px ${fontFamily}`;
+        ctx.fillText(`Русский язык · ${p.title}`, padX + 18, 41);
+        ctx.fillStyle = mutedCol; ctx.font = `600 12px ${fontFamily}`;
+        ctx.fillText(`Вид: Карточки · Режим: ${p.depth} · элементов: ${p.rows.length}${p.query ? ` · фильтр: «${p.query}»` : ""}`, padX + 18, 62);
+
+        let y = bannerH + 10;
+        laidCards.forEach(c => {
+          ctx.fillStyle = surface; ctx.fillRect(padX, y, contentW, c.h);
+          ctx.strokeStyle = borderCol; ctx.strokeRect(padX + 0.5, y + 0.5, contentW - 1, c.h - 1);
+          let cy = y + 22;
+          ctx.fillStyle = primary; ctx.font = `700 12px ${fontFamily}`;
+          c.metaLines.forEach(ln => { ctx.fillText(stripStressText(ln), padX + 16, cy); cy += 17; });
+          ctx.fillStyle = textCol; ctx.font = `700 15px ${fontFamily}`;
+          c.titleLines.forEach(ln => { ctx.fillText(stripStressText(ln), padX + 16, cy + 2); cy += 21; });
+          cy += 4;
+          c.bodyLines.forEach(ln => {
+            ctx.fillStyle = /^ошибка:/i.test(ln.trim()) ? errorCol : textCol;
+            ctx.font = `400 13px ${fontFamily}`;
+            ctx.fillText(stripStressText(ln), padX + 16, cy); cy += 19;
+          });
+          y += c.h + cardGap;
+        });
+        finishPng();
+        return;
+      }
+
+      const colWeights = p.headers.length === 5 ? [0.06, 0.16, 0.22, 0.34, 0.22] : p.headers.length === 4 ? [0.15, 0.24, 0.34, 0.27] : [0.26, 0.48, 0.26];
+      const colWidths = colWeights.map(w => Math.round(w * contentW));
+      colWidths[colWidths.length - 1] += contentW - colWidths.reduce((a, b) => a + b, 0);
+      const lineH = tCompact ? 17 : 20;
+      const cellPadY = tCompact ? 8 : 12;
+      const headFont = `700 13px ${fontFamily}`;
+      const bodyFont = `400 ${tCompact ? 12 : 13}px ${fontFamily}`;
+      const headLines = p.headers.map((h, i) => wrapText(h, colWidths[i] - 20, headFont));
+      const headH = Math.max(42, ...headLines.map(ls => ls.length * 18 + 16));
+      const laidRows = p.rows.map(cells => {
+        const wrapped = cells.map((txt, i) => wrapText(txt, colWidths[i] - 20, bodyFont));
+        const h = Math.max(38, ...wrapped.map(ls => ls.length * lineH + cellPadY * 2));
+        return { wrapped, h };
       });
-      const c = document.createElement("canvas"); c.width = 1120; c.height = totalH;
-      const ctx = c.getContext("2d");
-      const dark = state.theme === "dark";
-      ctx.fillStyle = dark ? "#0c131f" : "#f3f7fc"; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#1a5fb4"; ctx.fillRect(0, 0, c.width, 84);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 25px sans-serif"; ctx.fillText("Русский язык · Шпаргалка (30 вопросов)", 32, 52);
-      let y = 112;
-      items.forEach(({ x, lines, rowH }, i) => {
-        ctx.fillStyle = dark ? (i % 2 ? "#141e2e" : "#1c283b") : (i % 2 ? "#fff" : "#e6effb");
-        ctx.fillRect(24, y, c.width - 48, rowH);
-        ctx.fillStyle = dark ? "#8cbfff" : "#1a5fb4"; ctx.font = "bold 14px sans-serif"; ctx.fillText(`${x.id}.`, 38, y + 26);
-        ctx.fillStyle = dark ? "#e6effa" : "#152235"; ctx.font = "14px sans-serif";
-        lines.forEach((ln, li) => ctx.fillText(ln, 76, y + 26 + li * 20));
-        y += rowH + 6;
+      const totalH = bannerH + 18 + headH + laidRows.reduce((s, r) => s + r.h, 0) + 28;
+      canvas.width = totalW * dpr; canvas.height = totalH * dpr;
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, totalW, totalH);
+      ctx.fillStyle = surface; ctx.fillRect(padX, 14, contentW, bannerH - 18);
+      ctx.strokeStyle = borderCol; ctx.strokeRect(padX + 0.5, 14.5, contentW - 1, bannerH - 19);
+      ctx.fillStyle = headFg; ctx.font = `800 19px ${fontFamily}`;
+      ctx.fillText(`Русский язык · ${p.title}`, padX + 18, 41);
+      ctx.fillStyle = mutedCol; ctx.font = `600 12px ${fontFamily}`;
+      ctx.fillText(`Вид: Таблица · Режим: ${p.depth} · строк: ${p.rows.length}${p.query ? ` · фильтр: «${p.query}»` : ""}`, padX + 18, 62);
+
+      let y = bannerH + 10, x = padX;
+      p.headers.forEach((_, i) => {
+        const w = colWidths[i];
+        ctx.fillStyle = headBg; ctx.fillRect(x, y, w, headH);
+        ctx.strokeStyle = borderCol; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, headH - 1);
+        ctx.fillStyle = i === 0 && tSticky ? primary : headFg; ctx.font = headFont;
+        headLines[i].forEach((ln, li) => ctx.fillText(stripStressText(ln), x + 10, y + 23 + li * 18));
+        x += w;
       });
-      const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "shpargalka.png"; a.click();
-      showToast("PNG скачан");
+      y += headH;
+
+      laidRows.forEach((row, rIdx) => {
+        x = padX;
+        const rowBg = rIdx % 2 === 1 ? surfaceAlt : surface;
+        row.wrapped.forEach((lines, cIdx) => {
+          const w = colWidths[cIdx];
+          ctx.fillStyle = cIdx === 0 && tSticky ? headBg : rowBg; ctx.fillRect(x, y, w, row.h);
+          ctx.strokeStyle = borderCol; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, row.h - 1);
+          lines.forEach((ln, li) => {
+            let col = textCol, weight = "400";
+            if (cIdx === 0) { col = p.mode === "traps" ? errorCol : primary; weight = "700"; }
+            else if (p.mode === "traps" && cIdx === 2) { col = successCol; weight = "700"; }
+            else if (p.mode === "questions" && cIdx === 2) { weight = "700"; }
+            else if (p.mode === "rules" && cIdx === 1) { weight = "700"; }
+            else if (/^ошибка:/i.test(ln.trim())) { col = errorCol; }
+            else if (/^ответ преподу:/i.test(ln.trim())) { col = primary; }
+            ctx.fillStyle = col; ctx.font = `${weight} ${tCompact ? 12 : 13}px ${fontFamily}`;
+            ctx.fillText(stripStressText(ln), x + 10, y + cellPadY + 14 + li * lineH);
+          });
+          x += w;
+        });
+        y += row.h;
+      });
+      finishPng();
     };
 
     /* ============================================================
        7. ТЕСТ И КОНСТРУКТОР (СТРОГАЯ ПРОВЕРКА, ЗАЩИТА ОТ ДУБЛЕЙ И ПРОПУСКА)
     ============================================================ */
+
+    const SPECIFIC_TEST_BANK = [
+      { id: "t1", cat: "Нормы языка", q: "Какая норма нарушена в фразе «Комиссия приняла договора́ и отправила ихний проект»?", opts: ["Морфологическая и акцентологическая (неверные формы мн.ч. и притяжательного местоимения)", "Только орфографическая (пропущен ъ)", "Пунктуационная (нужно тире)", "Словообразовательная (неверный суффикс -ик-)"], ans: 0, why: "Норма: догово́ры (ударение и окончание -ы) и их (местоимение «ихний» — просторечие)." },
+      { id: "t2", cat: "Орфоэпия", q: "В каком варианте во всех словах верно указано ударение?", opts: ["звони́т, включи́т, кварта́л, краси́вее", "зво́нит, вклю́чит, ква́ртал, красиве́е", "звони́т, торта́, ба́нты, облегчи́ть", "средства́, догово́ра, жа́люзи, свёкла"], ans: 0, why: "Глаголы II спр. на -ить тянут ударение на окончание; кварта́л и краси́вее — словарные нормы." },
+      { id: "t3", cat: "Морфология", q: "Какой вариант сочетания числительного и существительного является нормативным?", opts: ["обеих сотрудниц и двое друзей", "обоих сотрудниц и двое девушек", "двое подруг и пятиста рублей", "в двухтысячно пятом году"], ans: 0, why: "Собирательные числительные сочетаются с м.р./общ.р. (двое друзей), «обеих» — ж.р." },
+      { id: "t4", cat: "Орфография", q: "Где во всех словах пишется НН?", opts: ["стеклянный, оловянный, деревянный", "ветреный, кожаный, юный", "масляный (слой), гружёный, копчёный", "раненый боец, рваный плащ, печёный"], ans: 0, why: "Стеклянный, оловянный, деревянный — классические исключения с НН." },
+      { id: "t5", cat: "Орфография", q: "Как пишется «в течение» в значении времени (например, «в течение часа»)?", opts: ["Раздельно, на конце -Е", "Слитно, на конце -И", "Через дефис, на конце -Е", "Раздельно, на конце -И"], ans: 0, why: "Производный предлог времени «в течение» всегда пишется раздельно и с -Е." },
+      { id: "t6", cat: "Пунктуация", q: "В каком предложении оборот НЕ выделяется запятыми?", opts: ["Заданные в регламенте параметры проверены.", "Параметры, заданные в регламенте, проверены.", "Проверив параметры, инженер закрыл файл.", "Он работал, не покладая рук."], ans: 0, why: "Причастный оборот до определяемого слова без причины/уступки запятыми не выделяется." },
+      { id: "t7", cat: "Синтаксис", q: "Какое сочетание НЕ является словосочетанием?", opts: ["студент пишет", "новый проект", "читать отчёт", "быстро проверить"], ans: 0, why: "Грамматическая основа (подлежащее + сказуемое) не считается словосочетанием." },
+      { id: "t8", cat: "Лексика", q: "Какой глагол верно употреблён в значении «поместить предмет на тело»?", opts: ["надеть куртку", "одеть куртку", "одеть шапку", "одеть перчатки"], ans: 0, why: "Надевают одежду (на себя), одевают кого-то (ребёнка, больного)." },
+      { id: "t9", cat: "Морфология", q: "Какое слово относится ко II спряжению?", opts: ["гнать", "брить", "стелить", "хотеть"], ans: 0, why: "«Гнать» входит в 4 исключения на -ать (гнать, держать, дышать, слышать) — II спряжение." },
+      { id: "t10", cat: "Пунктуация", q: "Какое слово из списка НЕ является вводным?", opts: ["почти", "к счастью", "безусловно", "во-первых"], ans: 0, why: "«Почти», «вдруг», «будто», «даже», «ведь» не являются вводными словами и не обособляются." },
+      { id: "t11", cat: "Орфография", q: "Где в обоих словах пишется разделительный Ъ?", opts: ["объявление, подъезд", "вьюга, барьер", "ружьё, семья", "подьём, обьект"], ans: 0, why: "Разделительный Ъ пишется после приставок на согласный перед Е, Ё, Ю, Я." },
+      { id: "t12", cat: "Синтаксис", q: "Какое предложение является безличным?", opts: ["Мне холодно.", "Весна.", "Постучали в дверь.", "Тише едешь — дальше будешь."], ans: 0, why: "В безличном предложении нет и не может быть подлежащего («Мне холодно»)." },
+      { id: "t13", cat: "Орфография", q: "Какое слово пишется через Ё в корне (проверяется чередованием с Е)?", opts: ["жёлтый (желтеть)", "шорох", "шов", "крыжовник"], ans: 0, why: "Жёлтый проверяется словом «желтеть»; шорох, шов, крыжовник — исключения с О." },
+      { id: "t14", cat: "Синтаксис", q: "Когда ставится тире между подлежащим и сказуемым?", opts: ["Оба главных члена — сущ. в И.п. при нулевой связке", "Перед сказуемым стоит частица «не»", "Между ними сравнительный союз «как»", "Подлежащее — личное местоимение без противопоставления"], ans: 0, why: "Например: «Чтение — лучший отдых.» При «не» и «как» тире обычно не ставится." },
+      { id: "t15", cat: "Орфография", q: "Как пишется «несмотря на» в значении «вопреки»?", opts: ["Слитно (предлог)", "Раздельно (не смотря)", "Через дефис", "Зависит от рода"], ans: 0, why: "Уступительный предлог «несмотря на» пишется слитно; «не смотря по сторонам» — деепричастие." },
+      { id: "t16", cat: "Морфология", q: "Какое существительное относится к разносклоняемым?", opts: ["время (и ещё 9 слов на -мя + путь)", "окно", "степь", "метро"], ans: 0, why: "10 слов на -мя (время, имя, пламя, стремя и др.) + слово «путь»." },
+      { id: "t17", cat: "Пунктуация", q: "Ставится ли запятая на стыке союзов «что, если» в фразе «Он сказал, что если успеет, то придёт»?", opts: ["Нет, так как дальше есть вторая часть «то»", "Да, всегда ставится", "Только в вопросительном предложении", "Только после тире"], ans: 0, why: "При наличии второй части «то / так / но» запятая на стыке союзов не ставится." },
+      { id: "t18", cat: "Орфоэпия", q: "В каком слове верно поставлено ударение в родительном падеже множественного числа?", opts: ["догово́ры, то́рты, ба́нты", "договора́, торта́, банты́", "ква́ртал, зво́нит, красиве́е", "обеспече́ние (устар.) — о́беспечение"], ans: 0, why: "Норма: догово́ры, то́рты, ба́нты, кварта́л, краси́вее, звони́т." },
+      { id: "t19", cat: "Морфология", q: "Какое сочетание является примыканием?", opts: ["быстро решить", "новый проект", "управлять отделом", "книга друга"], ans: 0, why: "«Быстро решить» — зависимое наречие неизменяемо; «книга друга» — управление." },
+      { id: "t20", cat: "Орфография", q: "Где верно выбрано написание с НЕ?", opts: ["невысокий забор; не высокий, а низкий", "нерешена задача", "ни раз не бывал", "неукого спросить"], ans: 0, why: "С краткими причастиями — раздельно («не решена»); «не раз» = часто; «не у кого» — предлог внутри." },
+      {"id": "t21", "cat": "Общие сведения", "q": "Какой стиль речи использует термины, абстрактную лексику и безличные конструкции?", "opts": ["Научный", "Художественный", "Разговорный", "Публицистический"], "ans": 0, "why": "Научный стиль нацелен на доказательство и объяснение, поэтому в нём преобладают термины и логичная безличная речь."},
+      {"id": "t22", "cat": "Общие сведения", "q": "Какая функция языка отвечает за поддержание контакта («Привет, как дела?»)?", "opts": ["Фатическая", "Аккумулятивная", "Когнитивная", "Экспрессивная"], "ans": 0, "why": "Фатическая (контактоустанавливающая) функция нужна для начала, поддержания и завершения общения."},
+      {"id": "t23", "cat": "Общие сведения", "q": "Какой принцип орфографии является ведущим в русском языке?", "opts": ["Морфологический (фонематический)", "Фонетический", "Дифференцирующий", "Слуховой"], "ans": 0, "why": "Морфологический принцип требует единообразного написания морфем независимо от звучания (вода́ — во́ды)."},
+      {"id": "t24", "cat": "Морфемика", "q": "Какая морфема НЕ входит в основу слова?", "opts": ["Окончание и формообразующий суффикс -л-", "Корень", "Приставка", "Словообразующий суффикс"], "ans": 0, "why": "В основу слова входят только словообразующие морфемы; окончания и -л- в прошедшем времени — за пределами основы."},
+      {"id": "t25", "cat": "Морфология", "q": "Какое существительное относится к 3-му склонению?", "opts": ["степь", "земля", "окно", "путь"], "ans": 0, "why": "К 3-му склонению относятся существительные ж.р. с нулевым окончанием и основой на мягкий или шипящий согласный (степь)."},
+      {"id": "t26", "cat": "Морфология", "q": "Как пишется слово «(пол)яблока»?", "opts": ["Через дефис: пол-яблока", "Слитно: поляблока", "Раздельно: пол яблока", "С большой буквы"], "ans": 0, "why": "«Пол-» пишется через дефис перед гласной, буквой Л и прописной буквой (правило Юли)."},
+      {"id": "t27", "cat": "Морфология", "q": "Какой разряд у прилагательного «деревянный»?", "opts": ["Относительное", "Качественное", "Притяжательное", "Краткое"], "ans": 0, "why": "Относительные прилагательные обозначают материал, место или время; степеней сравнения они обычно не имеют."},
+      {"id": "t28", "cat": "Морфология", "q": "В каком ряду во всех числительных мягкий знак пишется в СЕРЕДИНЕ?", "opts": ["пятьдесят, семьсот, восемьдесят", "пятнадцать, двадцать, тридцать", "шестнадцать, семнадцать, девятнадцать", "сорок, девяносто, сто"], "ans": 0, "why": "В числительных 50–80 и 500–900 мягкий знак пишется в середине слова."},
+      {"id": "t29", "cat": "Морфология", "q": "Какое местоимение пишется с НИ (без ударения)?", "opts": ["ни у кого́", "не́ у кого", "не́ с кем", "не́чего"], "ans": 0, "why": "В отрицательных местоимениях под ударением пишем НЕ, без ударения — НИ."},
+      {"id": "t30", "cat": "Орфография", "q": "Выберите верное написание наречия с приставкой ИЗ-:", "opts": ["издалека", "издалеко", "из-далека", "из далека"], "ans": 0, "why": "Правило «окна»: приставки из-/до-/с- дают суффикс -А на конце наречий (из окна → издалека)."},
+      {"id": "t31", "cat": "Орфография", "q": "Где пишется приставка ПРЕ-?", "opts": ["премудрый", "приморский", "пришить", "приоткрыть"], "ans": 0, "why": "Приставка ПРЕ- имеет значение «очень» (премудрый = очень мудрый) или «пере-»."},
+      {"id": "t32", "cat": "Орфография", "q": "В каком слове после приставки пишется И, а не Ы?", "opts": ["межинститутский", "сыграть", "предыдущий", "безымянный"], "ans": 0, "why": "После приставок меж- и сверх- начальная буква И не меняется на Ы."},
+      {"id": "t33", "cat": "Синтаксис", "q": "Какое предложение является определённо-личным?", "opts": ["Иду домой после занятий.", "В дверь постучали.", "Уже темнеет.", "Ночь. Тишина."], "ans": 0, "why": "В определённо-личном предложении глагол стоит в 1-м или 2-м лице ед./мн.ч. (легко подставить «я»)."},
+      {"id": "t34", "cat": "Пунктуация", "q": "Какой знак нужен в БСП «Провести замер нельзя __ линия обесточена»?", "opts": ["Двоеточие (:)", "Тире (—)", "Точка с запятой (;)", "Запятая не нужна"], "ans": 0, "why": "Вторая часть раскрывает причину первой (можно подставить «потому что») → ставим двоеточие."},
+      {"id": "t35", "cat": "Пунктуация", "q": "Как оформляется косвенная речь при переводе фразы «Он сказал: „Я проверю“.»?", "opts": ["Он сказал, что проверит.", "Он сказал, что «я проверю».", "Он сказал, что я проверю.", "Он сказал: что проверит."], "ans": 0, "why": "В косвенной речи кавычки снимаются, а местоимение и лицо глагола меняются на 3-е лицо."},
+{"id": "t36", "cat": "Пунктуация", "q": "Как правильно оформить предложение с вводным словом «конечно»?", "opts": ["Конечно, мы успеем сдать отчёт вовремя.", "Конечно мы успеем сдать отчёт вовремя.", "Мы, конечно успеем сдать отчёт.", "Конечно — мы успеем сдать отчёт."], "ans": 0, "why": "«Конечно» — вводное слово со значением уверенности, выделяется запятыми."},
+{"id": "t37", "cat": "Пунктуация", "q": "В каком случае слово «однако» НЕ выделяется запятой как вводное?", "opts": ["Однако мы не успели проверить схему.", "Мы, однако, успели проверить схему.", "Результаты, однако, оказались точными.", "Погода, однако, испортилась."], "ans": 0, "why": "В начале предложения в значении «но» «однако» — союз, запятой не отделяется."},
+{"id": "t38", "cat": "Пунктуация", "q": "Какое из этих слов является ловушкой и НЕ обособляется запятыми?", "opts": ["как будто", "к счастью", "по-моему", "во-первых"], "ans": 0, "why": "«Как будто» — сравнительный союз, не вводное слово."},
+{"id": "t39", "cat": "Синтаксис", "q": "Какое предложение является сложносочинённым (ССП)?", "opts": ["Наступила ночь, и зажглись фонари.", "Я знаю, что нужно делать.", "Пошёл дождь: мы укрылись.", "Оператор проверил узел и закрыл файл."], "ans": 0, "why": "Две равноправные грамматические основы соединены сочинительным союзом «и»."},
+{"id": "t40", "cat": "Синтаксис", "q": "В каком предложении перед одиночным «и» в ССП НЕ нужна запятая?", "opts": ["Утром взошло солнце и рассеялся туман.", "Солнце взошло, и птицы запели.", "Ветер усилился, и пошёл дождь.", "Лампа мигнула, и экран погас."], "ans": 0, "why": "Есть общий второстепенный член «утром», поэтому запятая перед одиночным «и» не ставится."},
+{"id": "t41", "cat": "Пунктуация", "q": "Какой знак ставится в БСП «Сгустились сумерки __ стало трудно различать контуры»?", "opts": ["Двоеточие (:)", "Запятая (,)", "Точка с запятой (;)", "Кавычки"], "ans": 0, "why": "Вторая часть раскрывает причину/пояснение первой (можно подставить «потому что» / «а именно»)."},
+{"id": "t42", "cat": "Пунктуация", "q": "Какой знак ставится в БСП «Подует ветер — сразу похолодает»?", "opts": ["Тире (—)", "Двоеточие (:)", "Запятая (,)", "Восклицательный знак"], "ans": 0, "why": "В бессоюзном предложении со значением условия/времени и быстрой смены событий ставится тире."},
+{"id": "t43", "cat": "Морфология", "q": "Какое слово является деепричастием?", "opts": ["проверив", "проверенный", "проверочный", "проверка"], "ans": 0, "why": "«Проверив» — неизменяемая форма глагола (что сделав?), обозначает добавочное действие."},
+{"id": "t44", "cat": "Пунктуация", "q": "В каком предложении фразеологизм НЕ обособляется запятыми?", "opts": ["Он работал не покладая рук.", "Он работал, не зная устали.", "Он ушёл, хлопнув дверью.", "Он ответил, не подумав."], "ans": 0, "why": "Устойчивые фразеологизмы («не покладая рук», «сломя голову», «спустя рукава») запятыми не выделяются."},
+{"id": "t45", "cat": "Синтаксис", "q": "В каком предложении допущена синтаксическая ошибка при употреблении деепричастия?", "opts": ["Подъезжая к станции, у меня слетела шляпа.", "Подъезжая к станции, я снял шляпу.", "Проверив расчёт, инженер закрыл файл.", "Оформив заявку, мы отправили её."], "ans": 0, "why": "Субъект действия у деепричастия и сказуемого должен совпадать: шляпа не может сама подъезжать."},
+{"id": "t46", "cat": "Морфология", "q": "Какое прилагательное образовано от существительного с суффиксом -ЯН- и пишется с одним Н?", "opts": ["кожаный", "стеклянный", "оловянный", "деревянный"], "ans": 0, "why": "В суффиксах -ан-/-ян-/-ин- пишется Н; стеклянный, оловянный, деревянный — исключения (НН)."},
+{"id": "t47", "cat": "Орфография", "q": "Как пишется краткое страдательное причастие «задача решен(а/на)»?", "opts": ["решена (одно Н)", "решенна (два Н)", "решёна (одно Н)", "решённа (два Н)"], "ans": 0, "why": "В кратких страдательных причастиях всегда пишется одно Н."},
+{"id": "t48", "cat": "Орфография", "q": "Выберите верное написание с приставкой «пол-»:", "opts": ["пол-лимона, пол-Москвы, полчаса", "поллимона, пол-часа, пол Москвы", "пол-часа, поллимона, полМосквы", "пол лимона, пол-часа, пол-Москвы"], "ans": 0, "why": "Через дефис — перед гласной, Л и прописной; в остальных случаях — слитно (полчаса)."},
+{"id": "t49", "cat": "Морфология", "q": "Какое существительное имеет в предложном падеже окончание -И?", "opts": ["в санатории", "в лесе", "на столе", "в окне"], "ans": 0, "why": "У существительных на -ия, -ий, -ие в П.п. пишется окончание -И (санаторий → в санатории)."},
+{"id": "t50", "cat": "Морфология", "q": "Какой вариант родительного падежа множественного числа верный?", "opts": ["пара носков и чулок", "пара носок и чулков", "много апельсин", "килограмм мандарин"], "ans": 0, "why": "Норма: носков (допустимо носок в разговорной речи), чулок, апельсинов, мандаринов."},
+{"id": "t51", "cat": "Орфография", "q": "В каком ряду во всех словах после приставки на согласный пишется С?", "opts": ["бесшумный, расчёт, исправить", "безшумный, разчёт, изправить", "бесшумный, расчёт, изправить", "безшумный, расчёт, исправить"], "ans": 0, "why": "Перед глухими согласными в приставках на -з/-с пишется С."},
+{"id": "t52", "cat": "Орфография", "q": "Выберите правильное написание корня с чередованием -лаг-/-лож-:", "opts": ["изложить тезисы", "излагать тезисы", "предлагать план", "всё верно: изложить, предлагать"], "ans": 3, "why": "Перед Ж пишется О (изложить), перед Г — А (предлагать)."},
+{"id": "t53", "cat": "Орфография", "q": "Какое слово пишется раздельно и с -Е на конце?", "opts": ["в течение часа", "втечении часа", "в течении реки (предлог времени)", "вследствии сбоя"], "ans": 0, "why": "Производный предлог времени «в течение» пишется раздельно и с -Е."},
+{"id": "t54", "cat": "Лексика", "q": "В каком сочетании верно употреблён пароним?", "opts": ["эффективный метод", "эффектный метод (в значении «результативный»)", "одеть куртку", "представить слово"], "ans": 0, "why": "Эффективный — дающий результат; эффектный — производящий сильное впечатление."},
+{"id": "t55", "cat": "Орфоэпия", "q": "В каком слове в строгой норме ударение падает на первый слог?", "opts": ["то́рты", "звони́т", "включи́т", "кварта́л"], "ans": 0, "why": "Норма: то́рты, ба́нты, шарфы́; звони́т, включи́т, кварта́л — ударение на последнем слоге."},
+{"id": "t56", "cat": "Синтаксис", "q": "Какое сочетание связано способом УПРАВЛЕНИЯ?", "opts": ["управлять проектом", "новый проект", "быстро решить", "его книга"], "ans": 0, "why": "Главное слово требует конкретного падежа зависимого (Т.п.)."},
+{"id": "t57", "cat": "Синтаксис", "q": "Какое сочетание связано способом СОГЛАСОВАНИЯ?", "opts": ["новый проект", "читать книгу", "уверенно отвечать", "вход в здание"], "ans": 0, "why": "Зависимое прилагательное согласуется с главным существительным в роде, числе и падеже."},
+{"id": "t58", "cat": "Пунктуация", "q": "Как оформляется обращение в предложении?", "opts": ["Коллеги, проверьте схему.", "Коллеги проверьте схему.", "Коллеги — проверьте схему.", "Коллеги: проверьте схему."], "ans": 0, "why": "Обращения выделяются запятыми; личные местоимения «ты/вы» обращениями не являются."},
+{"id": "t59", "cat": "Пунктуация", "q": "Какая схема соответствует прямой речи, стоящей ПОСЛЕ слов автора?", "opts": ["А: «П».", "«П», — а.", "«П, — а, — п».", "А — «П»."], "ans": 0, "why": "После слов автора перед прямой речью ставится двоеточие, сама прямая речь — в кавычках."},
+{"id": "t60", "cat": "Синтаксис", "q": "Какое предложение является назывным (односоставным)?", "opts": ["Тишина. Зима.", "Мне холодно.", "Постучали в дверь.", "Иду домой."], "ans": 0, "why": "В назывном предложении главный член — подлежащее, утверждающее бытие предмета/явления."},
+{"id": "t61", "cat": "Морфология", "q": "Какой глагол относится к I спряжению, несмотря на безударное окончание?", "opts": ["стелить", "видеть", "слышать", "держать"], "ans": 0, "why": "«Брить» и «стелить» — исключения I спряжения; видеть, слышать, держать — исключения II спряжения."},
+{"id": "t62", "cat": "Орфография", "q": "Где верно написано наречие после шипящего?", "opts": ["наотмашь, вскачь", "наотмаш, вскач", "уж, замуж, невтерпёжь", "наотмашь, замужь"], "ans": 0, "why": "Ь после шипящих в наречиях пишется всегда, кроме исключений: уж, замуж, невтерпёж."},
+{"id": "t63", "cat": "Морфология", "q": "Как пишется неопределённое местоимение с предлогом («кое у кого»)?", "opts": ["Раздельно в три слова: кое у кого", "Через дефис: кое-у-кого", "Слитно: коеукого", "Через дефис только после «не»"], "ans": 0, "why": "Если между приставкой «кое-» и местоимением стоит предлог, пишется раздельно в 3 слова."},
+{"id": "t64", "cat": "Культура речи", "q": "Какой стиль речи характерен для договоров, приказов и регламентов?", "opts": ["Официально-деловой", "Публицистический", "Художественный", "Разговорный"], "ans": 0, "why": "Официально-деловой стиль использует клише, точность формулировок и отсутствие эмоций."},
+{"id": "t65", "cat": "Пунктуация", "q": "Какой знак ставится перед обобщающим словом после однородных членов?", "opts": ["Тире (—)", "Двоеточие (:)", "Точка с запятой (;)", "Многоточие"], "ans": 0, "why": "Схема: «А, б, в — О.» (например: «Схемы, таблицы, графики — всё готово.»)."}
+
+    ];
+
     let testSelectedCats = new Set(["theory", "rules", "ortho", "punct"]);
-    let testFmt = "choice", quizQueue = [], quizIdx = 0;
+    let testFmt = "choice", quizQueue = [], quizIdx = 0, quizLimit = 20;
 
     initMultiSelect({
       triggerId: "testCatTrigger", menuId: "testCatMenu", summaryId: "testCatSummary", selectedSet: testSelectedCats,
@@ -2186,8 +3106,13 @@
         if (!pool.length) ORTHO_EXERCISES.forEach((e, i) => pool.push({ kind: "ortho", key: "o" + i, data: e }));
         return shuffle(pool);
       }
-      if (testSelectedCats.has("theory")) QUESTIONS.forEach(q => pool.push({ kind: "qa", key: "q" + q.id, label: `Вопрос ${q.id}`, prompt: q.q, ans: q.short }));
-      if (testSelectedCats.has("rules")) RULES.forEach(r => pool.push({ kind: "qa", key: r.id, label: r.cat, prompt: r.title, ans: r.desc }));
+      if (testFmt === "choice" || testFmt === "mixed") {
+        SPECIFIC_TEST_BANK.forEach(t => pool.push({ kind: "bank", key: t.id, label: t.cat, prompt: t.q, ans: t.why, data: t }));
+      }
+      if (testFmt === "self") {
+        if (testSelectedCats.has("theory")) QUESTIONS.forEach(q => pool.push({ kind: "qa", key: "q" + q.id, label: `Билет ${q.id} · ${q.cat}`, prompt: q.q, ans: `${q.short} — ${q.ex}` }));
+        if (testSelectedCats.has("rules")) RULES.forEach(r => pool.push({ kind: "qa", key: r.id, label: `Правило · ${r.cat}`, prompt: `Когда применяется правило: «${r.title}»?`, ans: `${r.desc} Пример: ${r.ex}` }));
+      }
       if (testFmt === "mixed") addCtor();
       if (!pool.length) QUESTIONS.forEach(q => pool.push({ kind: "qa", key: "q" + q.id, label: `Вопрос ${q.id}`, prompt: q.q, ans: q.short }));
       const weighted = [];
@@ -2195,7 +3120,7 @@
         const n = Math.min(1 + (state.weights[x.key] || 0), 3);
         for (let i = 0; i < n; i++) weighted.push(x);
       });
-      return shuffle(weighted).slice(0, 12);
+      return shuffle(weighted).slice(0, quizLimit);
     }
 
     const gapPop = document.getElementById("gapPopover");
@@ -2350,30 +3275,43 @@
       }
 
       if (testFmt === "choice") {
-        const allAns = [...QUESTIONS.map(x => x.short), ...RULES.map(x => x.desc)].filter(a => a !== item.ans);
-        const opts = shuffle([item.ans, ...shuffle(allAns).slice(0, 3)]);
+        let qPrompt = item.prompt, opts = [], corrIdx = 0, whyText = item.ans;
+        if (item.kind === "bank") {
+          qPrompt = item.data.q;
+          const correctText = item.data.opts[item.data.ans];
+          opts = shuffle([...item.data.opts]);
+          corrIdx = opts.indexOf(correctText);
+          whyText = item.data.why;
+        } else if (item.kind === "qa") {
+          const allAns = [...QUESTIONS.map(x => x.short), ...RULES.map(x => x.desc)].filter(a => a !== item.ans);
+          opts = shuffle([item.ans, ...shuffle(allAns).slice(0, 3)]);
+          corrIdx = opts.indexOf(item.ans);
+          whyText = item.ans;
+        }
         body.innerHTML = `<div style="animation:cardEnter 0.3s var(--ease-m3);">
           <div class="tag-cat" style="display:inline-block; margin-bottom:8px;">${item.label}</div>
-          <div class="quiz-status-banner" id="choiceStatus"><span>Выбери один вариант ответа.</span></div>
-          <h3 style="font-size:1rem; margin-bottom:14px;">${item.prompt}</h3>
+          <div class="quiz-status-banner" id="choiceStatus"><span>Выбери конкретный вариант ответа.</span></div>
+          <h3 style="font-size:1.02rem; margin-bottom:14px;">${qPrompt}</h3>
           <div>${opts.map((o, i) => `<button type="button" class="quiz-opt" data-oi="${i}">${o}</button>`).join("")}</div>
+          <div id="qExplain"></div>
           <div id="qNext"></div>
         </div>`;
         let done = false;
         body.querySelectorAll(".quiz-opt").forEach((b, i) => b.onclick = () => {
           if (done) return; done = true;
           body.querySelectorAll(".quiz-opt").forEach(x => x.disabled = true);
-          const ok = opts[i] === item.ans;
+          const ok = i === corrIdx;
           b.disabled = false; b.classList.add(ok ? "correct" : "wrong");
           if (!ok) {
-            const corrBtn = body.querySelector(`[data-oi="${opts.indexOf(item.ans)}"]`);
+            const corrBtn = body.querySelector(`[data-oi="${corrIdx}"]`);
             if (corrBtn) { corrBtn.disabled = false; corrBtn.classList.add("correct"); }
           }
           const st = document.getElementById("choiceStatus");
           st.className = "quiz-status-banner " + (ok ? "checked-ok" : "checked-bad");
           st.textContent = ok ? "Верно." : "Неверно — правильный вариант подсвечен.";
+          document.getElementById("qExplain").innerHTML = `<div class="quiz-answer-key"><strong>Ответ и разбор:</strong> ${whyText}</div>`;
           recordAns(item.key, ok);
-          document.getElementById("qNext").innerHTML = `<button class="btn btn-primary ripple-host" id="qNextBtn" style="animation:popIn 0.25s var(--ease-spring);">Далее</button>`;
+          document.getElementById("qNext").innerHTML = `<button class="btn btn-primary ripple-host" id="qNextBtn" style="margin-top:12px; animation:popIn 0.25s var(--ease-spring);">Далее</button>`;
           document.getElementById("qNextBtn").onclick = () => { quizIdx++; renderQuizStep(); };
         });
       } else {
@@ -2410,14 +3348,20 @@
     }
 
     document.getElementById("startTestBtn").onclick = () => {
-      quizQueue = buildQuiz(); quizIdx = 0;
+      quizLimit = 20; quizQueue = buildQuiz(); quizIdx = 0;
+      document.getElementById("testSetupView").style.display = "none";
+      document.getElementById("quizActiveView").style.display = "block";
+      renderQuizStep();
+    };
+    document.getElementById("startExamFullBtn").onclick = () => {
+      quizLimit = 30; quizQueue = buildQuiz(); quizIdx = 0;
       document.getElementById("testSetupView").style.display = "none";
       document.getElementById("quizActiveView").style.display = "block";
       renderQuizStep();
     };
     document.getElementById("exitQuizBtn").onclick = () => {
       document.getElementById("quizActiveView").style.display = "none";
-      document.getElementById("testSetupView").style.display = "block";
+      document.getElementById("testSetupView").style.display = "grid";
       setTimeout(updateAllSegSliders, 30);
     };
     document.getElementById("resetStatsBtn").onclick = () => {
@@ -2439,8 +3383,8 @@
       <div class="tt-slide"><div class="tt-card">
         <div class="card-meta"><span class="tag-num">${it.badge}</span></div>
         <h3 style="font-size:1.06rem; line-height:1.38; margin-bottom:10px;">${it.title}</h3>
-        <div class="q-short" style="margin-bottom:10px;">${it.short}</div>
-        <div class="tt-more" style="display:none; font-size:0.86rem; margin-bottom:10px; animation:popIn 0.25s var(--ease-m3);"><p style="margin-bottom:6px;">${it.more}</p><div class="example-box"><strong>Пример:</strong> ${it.ex}</div></div>
+        <div class="simple-box" style="display:block; margin-bottom:8px;"><strong>Просто:</strong> ${linkTermsInHtml(it.id ? (SIMPLE_QUESTION_MAP[it.id] || it.short) : it.short)}</div><div class="q-short" style="margin-bottom:10px;">${linkTermsInHtml(it.short)}</div>
+        <div class="tt-more" style="display:none; font-size:0.86rem; margin-bottom:10px; animation:popIn 0.25s var(--ease-m3);"><p style="margin-bottom:6px;">${linkTermsInHtml(it.more)}</p><div class="example-box"><strong>Пример:</strong> ${linkTermsInHtml(it.ex)}</div></div>
         <div style="display:flex; flex-wrap:wrap; gap:7px;">
           <button type="button" class="btn btn-tonal ripple-host" data-tt-more>Подробнее</button>
           <button type="button" class="btn btn-success ripple-host" data-tt-ok="${it.key}">Знаю</button>
@@ -2664,7 +3608,7 @@
     document.getElementById("bgModePicker").onclick = e => {
       const b = e.target.closest("[data-mode]"); if (!b) return;
       toggleFocusMode(b.dataset.mode);
-      if (b.dataset.mode !== "off" && state.focusModes.length) applyFocusBg(true);
+      applyFocusBg(b.dataset.mode !== "off" && state.focusModes.length > 0);
     };
     document.getElementById("bgSpeedSlider").oninput = e => applyBgSpeed(e.target.value);
     document.getElementById("bgOpacitySlider").oninput = e => applyBgOpacity(e.target.value);
@@ -2687,8 +3631,8 @@
       document.getElementById("focusPreviewBtn").classList.remove("active");
     };
     document.getElementById("fwMinBtn").onclick = () => widget.classList.toggle("minimized");
-    document.getElementById("fwModes").onclick = e => { const b = e.target.closest("[data-mode]"); if (b) toggleFocusMode(b.dataset.mode); };
-    document.getElementById("ttBgChips").onclick = e => { const b = e.target.closest("[data-bg]"); if (b) toggleFocusMode(b.dataset.bg); };
+    document.getElementById("fwModes").onclick = e => { const b = e.target.closest("[data-mode]"); if (!b) return; toggleFocusMode(b.dataset.mode); applyFocusBg(state.focusModes.length > 0); };
+    document.getElementById("ttBgChips").onclick = e => { const b = e.target.closest("[data-bg]"); if (!b) return; toggleFocusMode(b.dataset.bg); applyFocusBg(state.focusModes.length > 0); };
 
     const dragHead = document.getElementById("fwDragHandle");
     let dragging = false, dx = 0, dy = 0;
@@ -2708,7 +3652,7 @@
     dragHead.addEventListener("pointerup", () => dragging = false);
 
     window.addEventListener("DOMContentLoaded", () => {
-      applyTheme(state.theme || "light");
+      applyTheme(state.theme || "dark");
       applyFont(state.font || "inter");
       applySize(state.size || "md");
       applyBgOpacity(state.bgOpacity || 42);
@@ -2718,6 +3662,13 @@
       renderStats();
       renderKB();
       renderTable();
+
+      document.querySelectorAll("h1,h2,h3,h4,p,li,td,th,button,span,div").forEach(el => {
+        if (el.children.length === 0 && el.textContent && el.textContent.includes("\u0301")) {
+          el.innerHTML = formatStressHtml(el.textContent);
+        }
+      });
+
       switchTab("kb", true);
       loopCanvas();
       setTimeout(() => { moveNavSlider(); updateAllSegSliders(); }, 80);
